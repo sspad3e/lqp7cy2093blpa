@@ -16,6 +16,8 @@ const server = http.createServer(app);
 
 server.on("upgrade", routeUpgrade);
 
-server.listen(8080, "0.0.0.0", () => {
-	console.log("Server is running on port 3030");
+const PORT = process.env.PORT || 8080;
+
+server.listen(PORT, "0.0.0.0", () => {
+	console.log("Server is running on port " + PORT);
 });
