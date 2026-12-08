@@ -19,12 +19,15 @@ document.addEventListener("click", (e) => {
   if (b.dataset.open) go(b.dataset.open, true); else setView(b.dataset.view);
 });
 
-/* tiles with search */
+/* tiles with logos and search */
 function tiles(el, list, full) {
-  list.forEach(([n, u, c]) => {
+  list.forEach(([n, u]) => {
     const b = document.createElement("button"); b.className = "tile"; b.dataset.n = n.toLowerCase();
-    b.innerHTML = '<div style="background:' + (c || "hsl(" + ((n.length * 47) % 360) + ",45%,28%)") + '">' + n[0] + "</div><p></p>"; b.lastChild.textContent = n;
-    b.onclick = () => go(u, full); el.appendChild(b);
+    const d = document.createElement("div"), img = new Image(); img.alt = "";
+    img.src = "https://www.google.com/s2/favicons?domain=" + new URL(u).hostname + "&sz=128";
+    img.onerror = () => { d.innerHTML = "<b></b>"; d.firstChild.textContent = n[0]; };
+    d.appendChild(img); const p = document.createElement("p"); p.textContent = n.toLowerCase();
+    b.append(d, p); b.onclick = () => go(u, full); el.appendChild(b);
   });
 }
 tiles($("#gameGrid"), GAMES, true); tiles($("#appGrid"), APPS, true);
@@ -61,27 +64,49 @@ $("#fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() 
 $("#homeBtn").onclick = () => setView("home");
 
 /* Evade AI */
-let chat = []; try { chat = JSON.parse(st("chat") || "[]"); } catch (e) {}
-function render() { const l = $("#log"); [...l.querySelectorAll(".msg")].forEach((m) => m.remove()); chat.forEach((m) => { const d = document.createElement("div"); d.className = "msg " + m.role; d.textContent = m.content; l.appendChild(d); }); $("#aiEmpty").hidden = chat.length > 0; l.scrollTop = l.scrollHeight; st("chat", JSON.stringify(chat.slice(-40))); }
-$("#newChat").onclick = () => { chat = []; $("#aiNote").hidden = true; render(); };
+let chats = [], ci = -1; try { chats = JSON.parse(st("chats") || "[]"); } catch (e) {}
+const msgs = () => (ci >= 0 && chats[ci] ? chats[ci].msgs : []);
+function render() {
+  const l = $("#log"); [...l.querySelectorAll(".msg")].forEach((m) => m.remove());
+  msgs().forEach((m) => { const d = document.createElement("div"); d.className = "msg " + m.role; d.textContent = m.content; l.appendChild(d); });
+  $("#aiEmpty").hidden = msgs().length > 0; $("#chatTitle").textContent = ci >= 0 && chats[ci] ? chats[ci].title : "New chat"; l.scrollTop = l.scrollHeight;
+  const r = $("#recent"); r.innerHTML = chats.length ? "" : '<p class="hint">Your conversations will show up here.</p>';
+  chats.forEach((c, i) => { const b = document.createElement("button"); b.className = "rc" + (i === ci ? " on" : ""); b.textContent = c.title; b.onclick = () => { ci = i; $("#aiNote").hidden = true; render(); }; r.appendChild(b); });
+  st("chats", JSON.stringify(chats.slice(0, 20)));
+}
+$("#newChat").onclick = () => { ci = -1; $("#aiNote").hidden = true; render(); };
+$$(".ex").forEach((b) => b.onclick = () => { $("#aiIn").value = b.textContent + ": "; $("#aiIn").focus(); });
 $("#aiForm").onsubmit = async (e) => {
   e.preventDefault(); const i = $("#aiIn"), q = i.value.trim(); if (!q) return; i.value = ""; $("#aiNote").hidden = true;
-  chat.push({ role: "user", content: q }); render();
-  try { const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: chat }) }); const d = await r.json(); if (!r.ok || !d.reply) throw 0; chat.push({ role: "assistant", content: d.reply }); }
+  if (ci < 0) { chats.unshift({ title: q.slice(0, 32), msgs: [] }); ci = 0; }
+  const c = chats[ci]; c.msgs.push({ role: "user", content: q }); render();
+  try { const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: c.msgs }) }); const d = await r.json(); if (!r.ok || !d.reply) throw 0; c.msgs.push({ role: "assistant", content: d.reply }); }
   catch (x) { $("#aiNote").hidden = false; } render();
 };
 $("#aiIn").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#aiForm").requestSubmit(); } };
 render();
 
 /* settings */
-function applyCloak(k) { const c = CLOAKS[k]; document.title = c ? c[0] : "Evade"; let l = $("link[rel=icon]"); l.href = c ? c[1] : "data:,"; }
+$$("#snav button").forEach((b) => b.onclick = () => { $$("#snav button").forEach((x) => x.classList.toggle("on", x === b)); $$(".ss").forEach((p) => p.hidden = p.id !== "s-" + b.dataset.s); });
+const showCloak = (k) => { const c = CLOAKS[k]; $("#cloakIcon").src = c ? c[1] : "data:,"; $("#cloakName").textContent = c ? c[0] : "Evade"; };
+function applyCloak(k) { const c = CLOAKS[k]; document.title = c ? c[0] : "Evade"; $("link[rel=icon]").href = c ? c[1] : "data:,"; showCloak(k); }
 $("#cloak").value = st("cloak") || ""; applyCloak($("#cloak").value);
-$("#cloak").onchange = (e) => { st("cloak", e.target.value); applyCloak(e.target.value); };
-$("#blank").onclick = () => { const w = open("about:blank"); if (!w) return alert("Allow pop-ups for this site, then try again."); const f = w.document.createElement("iframe"); f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0"; f.src = location.origin; w.document.body.style.margin = 0; w.document.body.appendChild(f); location.replace(st("purl") || "https://classroom.google.com/"); };
-$("#engine").value = st("engine") || "ddg"; $("#engine").onchange = (e) => st("engine", e.target.value);
-$("#theme").value = st("theme") || "forest"; $("#theme").onchange = (e) => { st("theme", e.target.value); document.documentElement.dataset.theme = e.target.value; };
-$("#purl").value = st("purl") || ""; $("#purl").onchange = (e) => st("purl", e.target.value.trim());
+$("#cloak").onchange = (e) => showCloak(e.target.value);
+$("#cloakSave").onclick = () => { st("cloak", $("#cloak").value); applyCloak($("#cloak").value); };
+$("#cloakReset").onclick = () => { $("#cloak").value = ""; st("cloak", ""); applyCloak(""); };
 const panicUrl = () => st("purl") || "https://classroom.google.com/";
+const cloakPage = () => "<!doctype html><title>" + document.title + '</title><body style="margin:0"><iframe src="' + location.origin + '" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>';
+$("#blank").onclick = () => {
+  let w;
+  if ($("#blobT").checked) w = open(URL.createObjectURL(new Blob([cloakPage()], { type: "text/html" })));
+  else { w = open("about:blank"); if (w) { w.document.write(cloakPage()); w.document.close(); } }
+  if (!w) return alert("Allow pop-ups for this site, then try again.");
+  location.replace(panicUrl());
+};
+$("#fileCloak").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([cloakPage()], { type: "text/html" })); a.download = "Evade.html"; a.click(); };
+$("#engine").value = st("engine") || "ddg"; $("#engine").onchange = (e) => st("engine", e.target.value);
+$("#theme").value = st("theme") === "white" ? "white" : "black"; $("#theme").onchange = (e) => { st("theme", e.target.value); document.documentElement.dataset.theme = e.target.value; };
+$("#purl").value = st("purl") || ""; $("#purl").onchange = (e) => st("purl", e.target.value.trim());
 $("#pgo").onclick = () => { location.href = panicUrl(); };
 $("#pkShow").textContent = st("pk") || "not set"; let capturing = false;
 $("#pkCap").onclick = () => { capturing = true; $("#pkShow").textContent = "press keys..."; };

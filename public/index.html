@@ -6,13 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Evade</title>
 <link rel="icon" href="data:,">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("evade.theme")||"forest"}catch(e){}</script>
+<script>try{var t=localStorage.getItem("evade.theme");document.documentElement.dataset.theme=t==="white"?"white":"black"}catch(e){}</script>
 <link rel="stylesheet" href="/index.css">
 <script src="/bootstrap-init.js"></script>
 </head>
 <body data-view="home">
 <nav id="side">
-  <div class="brand"><b>Evade</b></div>
   <button class="item" data-view="home" data-i="home"><svg></svg><span>Home</span></button>
   <button class="item" data-view="games" data-i="games"><svg></svg><span>Games</span></button>
   <button class="item" data-view="apps" data-i="apps"><svg></svg><span>Apps</span></button>
@@ -25,15 +24,15 @@
 <main>
   <section id="v-home" class="view center">
     <h1 class="title jump">Evade</h1>
-    <form id="homeSearch" class="search"><input id="q" placeholder="Search or enter a url" autocomplete="off"><button aria-label="Go">&rarr;</button></form>
-    <div class="chips"><button data-view="games">games</button><button data-view="apps">apps</button><button data-open="https://open.spotify.com/">music</button><button data-view="ai">ai</button><button data-view="settings">settings</button></div>
+    <form id="homeSearch" class="search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="q" placeholder="search or enter a url" autocomplete="off"><button aria-label="Go">&rarr;</button></form>
+    <div class="chips"><button data-view="games" data-i="games"><svg></svg>games</button><button data-view="apps" data-i="apps"><svg></svg>apps</button><button data-open="https://open.spotify.com/" data-i="music"><svg></svg>music</button><button data-view="ai" data-i="ai"><svg></svg>ai</button><button data-view="settings" data-i="settings"><svg></svg>settings</button></div>
     <div id="by">Built By SS3E</div>
   </section>
 
   <section id="v-browser" class="view">
     <div id="tabs"><span id="tabList"></span><button id="newTab" aria-label="New tab">+</button></div>
     <form id="bar">
-      <button type="button" id="back">&larr;</button><button type="button" id="fwd">&rarr;</button><button type="button" id="reload">&#8635;</button>
+      <button type="button" id="back">&#8249;</button><button type="button" id="fwd">&#8250;</button><button type="button" id="reload">&#8635;</button>
       <input id="addr" placeholder="enter url" autocomplete="off">
       <button type="button" id="fs" title="Fullscreen">&#9974;</button><button type="button" id="homeBtn" title="Home">&#8962;</button>
     </form>
@@ -41,31 +40,49 @@
     <button id="exitFull">&times; Show browser bar</button>
   </section>
 
-  <section id="v-games" class="view pagebox"><h2>Games</h2><input class="find" data-for="gameGrid" placeholder="Search games"><div class="grid" id="gameGrid"></div></section>
-  <section id="v-apps" class="view pagebox"><h2>Apps</h2><input class="find" data-for="appGrid" placeholder="Search apps"><div class="grid" id="appGrid"></div></section>
+  <section id="v-games" class="view pagebox"><h2>Games</h2><input class="find" data-for="gameGrid" placeholder="search games"><div class="grid" id="gameGrid"></div></section>
+  <section id="v-apps" class="view pagebox"><h2>Apps</h2><input class="find" data-for="appGrid" placeholder="search apps"><div class="grid" id="appGrid"></div></section>
 
   <section id="v-ai" class="view ai">
-    <div class="aihead"><b>Evade AI</b><button id="newChat">+ New chat</button></div>
-    <div id="log"><div id="aiEmpty"><h2>What can I help with?</h2><p>Ask anything or work through a problem.</p></div></div>
-    <div id="aiNote" hidden>Evade AI is unavailable. It is starting or under heavy load. Please try again shortly.</div>
-    <form id="aiForm"><textarea id="aiIn" rows="1" placeholder="Ask anything..."></textarea><button aria-label="Send">&rarr;</button></form>
-    <p class="hint">AI can make mistakes. Chats stay in this browser.</p>
+    <aside>
+      <div class="aibrand" data-i="ai"><svg></svg><b>evade ai</b></div>
+      <button id="newChat">+ New chat</button>
+      <small>RECENT</small><div id="recent"></div>
+    </aside>
+    <div class="aimain">
+      <div class="aitop" id="chatTitle">New chat</div>
+      <div id="log"><div id="aiEmpty"><div class="spark" data-i="ai"><svg></svg></div><small>EVADE AI</small><h2>What can I help with?</h2><p>Ask anything or work through a problem.</p>
+        <div class="chips"><button class="ex">Explain a problem</button><button class="ex">Learn something</button></div></div></div>
+      <div id="aiNote" hidden><b>Evade AI is unavailable</b><br>Evade AI is starting or under heavy load. Please try again shortly.</div>
+      <form id="aiForm"><textarea id="aiIn" rows="1" placeholder="Ask anything..."></textarea><button aria-label="Send">&rarr;</button></form>
+      <p class="hint">AI can make mistakes. Saved chats stay on this device.</p>
+    </div>
   </section>
 
-  <section id="v-settings" class="view pagebox">
-    <h2>Settings</h2>
-    <div class="panel"><h3>Tab cloak</h3><p class="hint">Changes the tab title and icon.</p>
-      <select id="cloak"><option value="">None</option><option value="classroom">Google Classroom</option><option value="docs">Google Docs</option><option value="drive">Google Drive</option></select>
-      <h3>about:blank cloak</h3><p class="hint">Opens Evade inside an about:blank tab and moves this tab to your panic url.</p>
-      <button id="blank">Launch</button></div>
-    <div class="panel"><h3>Panic key</h3><p class="hint">Press capture, then your combo. Pressing it anywhere sends you to the panic url.</p>
-      <div class="row"><code id="pkShow">not set</code><button id="pkCap">capture</button><button id="pkClr">clear</button></div>
-      <h3>Panic url</h3><div class="row"><input id="purl" placeholder="https://classroom.google.com/"><button id="pgo">go now</button></div>
-      <label class="row"><input type="checkbox" id="guard"> Warn before closing or reloading</label></div>
-    <div class="panel"><h3>Search engine</h3>
-      <select id="engine"><option value="ddg">DuckDuckGo</option><option value="bing">Bing</option><option value="google">Google</option><option value="brave">Brave</option></select>
-      <h3>Theme</h3><select id="theme"><option value="forest">Forest</option><option value="black">Black</option></select>
-      <p class="hint">Saved in this browser.</p></div>
+  <section id="v-settings" class="view setwrap">
+    <div class="setbox">
+      <nav id="snav"><h3>settings</h3>
+        <button data-s="cloak" class="on"><svg viewBox="0 0 24 24"><path d="M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>cloak</button>
+        <button data-s="panic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>panic</button>
+        <button data-s="theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18"/></svg>theme</button>
+        <button data-s="browser"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>browser</button>
+      </nav>
+      <div class="setmain">
+        <div class="ss" id="s-cloak"><h2>cloak</h2>
+          <div class="card"><b>tab cloak</b><p class="hint">changes the tab title and icon.</p>
+            <div class="row"><select id="cloak"><option value="">evade (none)</option><option value="classroom">google classroom</option><option value="docs">google docs</option><option value="drive">google drive</option></select><img id="cloakIcon" alt=""><b id="cloakName">Evade</b></div>
+            <div class="row"><button id="cloakSave">save</button><button id="cloakReset">reset</button></div></div>
+          <div class="card spread"><div><b>blob cloak</b><p class="hint">use a blob instead of about:blank</p></div><label class="sw"><input type="checkbox" id="blobT"><i></i></label></div>
+          <div class="card spread"><div><b>launch cloak</b><p class="hint">opens evade in a hidden tab and sends this one to your panic url</p></div><button id="blank">launch</button></div>
+          <div class="card spread"><div><b>file cloak</b><p class="hint">download a html file that opens the site in a frame</p></div><button id="fileCloak">download</button></div></div>
+        <div class="ss" id="s-panic" hidden><h2>panic</h2>
+          <div class="card spread"><div><b>panic key</b><p class="hint">press capture, then your combo.</p></div><div class="row"><code id="pkShow">not set</code><button id="pkCap">capture</button><button id="pkClr">clear</button></div></div>
+          <div class="card"><b>panic url</b><p class="hint">where the panic key sends you</p><div class="row"><input id="purl" placeholder="https://classroom.google.com/"><button id="pgo">go now</button></div></div>
+          <div class="card spread"><div><b>close protection</b><p class="hint">warn before reloading or closing the tab</p></div><label class="sw"><input type="checkbox" id="guard"><i></i></label></div></div>
+        <div class="ss" id="s-theme" hidden><h2>theme</h2><div class="card"><b>colors</b><p class="hint">saved in this browser</p><select id="theme"><option value="black">black</option><option value="white">white</option></select></div></div>
+        <div class="ss" id="s-browser" hidden><h2>browser</h2><div class="card"><b>search engine</b><p class="hint">used when you type a search</p><select id="engine"><option value="ddg">duckduckgo</option><option value="bing">bing</option><option value="google">google</option><option value="brave">brave</option></select></div></div>
+      </div>
+    </div>
   </section>
 </main>
 <script type="module" src="/index.js"></script>
