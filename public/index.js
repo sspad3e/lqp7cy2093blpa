@@ -45,7 +45,7 @@ const fav = (u) => "https://www.google.com/s2/favicons?domain=" + new URL(u).hos
 function pick(t) { cur = t; tabs.forEach((x) => x.f.classList.toggle("on", x === t && !!x.url)); addr.value = t.url; draw(); }
 function close(t) { t.f.remove(); tabs = tabs.filter((x) => x !== t); if (!tabs.length) newTab(); else if (cur === t) pick(tabs[tabs.length - 1]); else draw(); }
 function newTab() {
-  const f = document.createElement("iframe"); f.title = "Page"; $("#stage").appendChild(f);
+  const f = document.createElement("iframe"); f.title = "Page"; f.allowFullscreen = true; f.allow = "fullscreen; autoplay; clipboard-write"; $("#stage").appendChild(f);
   const t = { f, url: "", title: "New Tab", fr: null };
   if (ctl) t.fr = ctl.createFrame(f, { plugins: [new $scramjetUtils.HttpCachePlugin(), new $scramjetUtils.UrlWatcherPlugin((u) => { t.url = String(u); try { t.title = new URL(t.url).hostname.replace(/^www\./, ""); } catch (e) {} if (t === cur) addr.value = t.url; draw(); }), new $scramjetUtils.CatchEscapedLinksPlugin((u) => new URL("/?goto=" + encodeURIComponent(u.href), location.origin))] });
   tabs.push(t); pick(t); return t;
@@ -63,7 +63,7 @@ $("#homeSearch").onsubmit = (e) => { e.preventDefault(); const q = $("#q").value
 const inF = (fn) => () => { try { fn(cur.f.contentWindow); } catch (e) {} };
 $("#back").onclick = inF((w) => w.history.back()); $("#fwd").onclick = inF((w) => w.history.forward());
 $("#reload").onclick = () => { if (cur && cur.url) cur.fr.go(cur.url); };
-$("#fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+$("#fs").onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (cur && cur.url) cur.f.requestFullscreen().catch(() => {}); };
 $("#homeBtn").onclick = () => setView("home");
 
 /* music, games and apps play in their own layer, not the browser */
@@ -75,7 +75,7 @@ function play(url, view) {
   document.body.classList.add("play"); pfr.go(url);
 }
 $("#pclose").onclick = () => { document.body.classList.remove("play"); if (document.body.dataset.view === "music") setView("home"); };
-[["YouTube","https://www.youtube.com/"],["GitHub","https://github.com/"],["Reddit","https://www.reddit.com/"],["Wikipedia","https://www.wikipedia.org/"],["DuckDuckGo","https://duckduckgo.com/"],["Twitch","https://www.twitch.tv/"]].forEach(([n, u]) => { const b = document.createElement("button"); b.innerHTML = "<img><span></span>"; b.firstChild.src = fav(u); b.lastChild.textContent = n.toLowerCase(); b.onclick = () => go(u); $("#quick").appendChild(b); });
+[["YouTube","https://www.youtube.com/"],["GitHub","https://github.com/"],["Reddit","https://www.reddit.com/"],["Wikipedia","https://www.wikipedia.org/"],["DuckDuckGo","https://duckduckgo.com/"],["Twitch","https://www.twitch.tv/"],["Spotify","https://open.spotify.com/"],["Discord","https://discord.com/app"]].forEach(([n, u]) => { const b = document.createElement("button"); b.innerHTML = "<img><span></span>"; b.firstChild.src = fav(u); b.lastChild.textContent = n.toLowerCase(); b.onclick = () => go(u); $("#quick").appendChild(b); });
 $("#emptySearch").onsubmit = (e) => { e.preventDefault(); const q = $("#eq").value.trim(); if (q) go(toUrl(q)); };
 
 /* Evade AI */
@@ -86,7 +86,12 @@ function render() {
   msgs().forEach((m) => { const d = document.createElement("div"); d.className = "msg " + m.role; d.textContent = m.content; l.appendChild(d); });
   $("#aiEmpty").hidden = msgs().length > 0; $("#chatTitle").textContent = ci >= 0 && chats[ci] ? chats[ci].title : "New chat"; l.scrollTop = l.scrollHeight;
   const r = $("#recent"); r.innerHTML = chats.length ? "" : '<p class="hint">Your conversations will show up here.</p>';
-  chats.forEach((c, i) => { const b = document.createElement("button"); b.className = "rc" + (i === ci ? " on" : ""); b.textContent = c.title; b.onclick = () => { ci = i; $("#aiNote").hidden = true; render(); }; r.appendChild(b); });
+  chats.forEach((c, i) => {
+    const row = document.createElement("div"); row.className = "rcrow";
+    const b = document.createElement("button"); b.className = "rc" + (i === ci ? " on" : ""); b.textContent = c.title; b.onclick = () => { ci = i; $("#aiNote").hidden = true; render(); };
+    const x = document.createElement("button"); x.className = "rx"; x.innerHTML = "&times;"; x.title = "Delete chat"; x.onclick = () => { chats.splice(i, 1); if (ci === i) ci = -1; else if (ci > i) ci--; $("#aiNote").hidden = true; render(); };
+    row.append(b, x); r.appendChild(row);
+  });
   st("chats", JSON.stringify(chats.slice(0, 20)));
 }
 $("#newChat").onclick = () => { ci = -1; $("#aiNote").hidden = true; render(); };
