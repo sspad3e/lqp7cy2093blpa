@@ -1,167 +1,104 @@
-/* Evade frontend on Scramjet. Edit the shortcut lists below to change the cards. */
-const HOME_LINKS = [
-  ["Wikipedia", "https://www.wikipedia.org/"],
-  ["DuckDuckGo", "https://duckduckgo.com/"],
-  ["Reddit", "https://www.reddit.com/"],
-  ["Twitch", "https://www.twitch.tv/"],
-];
-const GAMES = [
-  ["Poki", "https://poki.com/"],
-  ["CrazyGames", "https://www.crazygames.com/"],
-  ["Chess.com", "https://www.chess.com/"],
-  ["Lichess", "https://lichess.org/"],
-];
-const APPS = [
-  ["Wikipedia", "https://www.wikipedia.org/"],
-  ["YouTube", "https://www.youtube.com/"],
-  ["Twitch", "https://www.twitch.tv/"],
-  ["Reddit", "https://www.reddit.com/"],
-  ["Internet Archive", "https://archive.org/"],
-  ["Hacker News", "https://news.ycombinator.com/"],
-];
-const ENGINES = {
-  ddg: "https://duckduckgo.com/?q=",
-  bing: "https://www.bing.com/search?q=",
-  google: "https://www.google.com/search?q=",
-  brave: "https://search.brave.com/search?q=",
+/* Evade frontend on Scramjet. Edit GAMES and APPS to change the tiles: [name, url, color] */
+const GAMES = [["Poki","https://poki.com/"],["CrazyGames","https://www.crazygames.com/"],["Coolmath Games","https://www.coolmathgames.com/"],["Y8","https://www.y8.com/"],["Miniclip","https://www.miniclip.com/games/en/"],["Kongregate","https://www.kongregate.com/"],["Armor Games","https://armorgames.com/"],["Addicting Games","https://www.addictinggames.com/"],["Newgrounds","https://www.newgrounds.com/"],["itch.io","https://itch.io/games/browser"],["Game Distribution","https://gamedistribution.com/"],["Chess.com","https://www.chess.com/play"],["Lichess","https://lichess.org/"],["2048","https://play2048.co/"],["Cookie Clicker","https://orteil.dashnet.org/cookieclicker/"],["Slither.io","https://slither.io/"],["Agar.io","https://agar.io/"],["Krunker","https://krunker.io/"],["Wordle","https://www.nytimes.com/games/wordle/index.html"],["TypeRacer","https://play.typeracer.com/"],["GeoGuessr","https://www.geoguessr.com/"],["Little Alchemy 2","https://littlealchemy2.com/"],["Roblox","https://www.roblox.com/"],["Now.gg","https://now.gg/"]];
+const APPS = [["YouTube","https://www.youtube.com/","#e11"],["Spotify","https://open.spotify.com/","#1db954"],["SoundCloud","https://soundcloud.com/","#f50"],["Twitch","https://www.twitch.tv/","#7b3fe4"],["Netflix","https://www.netflix.com/","#b00"],["TikTok","https://www.tiktok.com/","#111"],["Discord","https://discord.com/app","#5865f2"],["Reddit","https://www.reddit.com/","#ff4500"],["X","https://x.com/","#222"],["Instagram","https://www.instagram.com/","#c13584"],["Pinterest","https://www.pinterest.com/","#c8232c"],["GitHub","https://github.com/","#333"],["Tubi","https://tubitv.com/","#6a1bd7"],["Pluto TV","https://pluto.tv/","#c9a800"],["GeForce Now","https://play.geforcenow.com/","#4c8b00"],["Wikipedia","https://www.wikipedia.org/","#555"],["Google","https://www.google.com/","#4285f4"],["Internet Archive","https://archive.org/","#2a6"]];
+const ENGINES = {ddg:"https://duckduckgo.com/?q=",bing:"https://www.bing.com/search?q=",google:"https://www.google.com/search?q=",brave:"https://search.brave.com/search?q="};
+const CLOAKS = {classroom:["Home","https://ssl.gstatic.com/classroom/favicon.png"],docs:["Google Docs","https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico"],drive:["My Drive - Google Drive","https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_48dp.png"]};
+const ICONS = {home:"M3 10l9-7 9 7v10H3z",games:"M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5 2l-1-1H8l-1 1a3 3 0 0 1-5-2v-2a4 4 0 0 1 4-4zM8 11v3M6.5 12.5h3",apps:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",globe:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",music:"M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",ai:"M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z",settings:"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4"};
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const st = (k, v) => { try { if (v === undefined) return localStorage.getItem("evade." + k); localStorage.setItem("evade." + k, v); } catch (e) {} return null; };
+const toUrl = (q) => { q = q.trim(); if (/^https?:\/\//i.test(q)) return q; if (!/\s/.test(q) && q.indexOf(".") > 0 && !/\.$/.test(q)) return "https://" + q; return (ENGINES[st("engine")] || ENGINES.ddg) + encodeURIComponent(q); };
+const setView = (v) => { document.body.dataset.view = v; };
+
+/* icons, jumping letters, sidebar toggle */
+$$("[data-i]").forEach((b) => { b.firstChild.innerHTML = '<path d="' + ICONS[b.dataset.i] + '"/>'; b.firstChild.setAttribute("viewBox", "0 0 24 24"); });
+$$(".jump").forEach((el) => { const t = el.textContent; el.setAttribute("aria-label", t); el.textContent = ""; [...t].forEach((c) => { const s = document.createElement("span"); s.setAttribute("aria-hidden", "true"); s.textContent = c; el.appendChild(s); }); });
+if (st("wide") === "1") document.body.classList.add("wide");
+$("#tog").onclick = () => { document.body.classList.toggle("wide"); st("wide", document.body.classList.contains("wide") ? "1" : "0"); };
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-view],[data-open]"); if (!b || b.closest("#v-browser")) return;
+  if (b.dataset.open) go(b.dataset.open, true); else setView(b.dataset.view);
+});
+
+/* tiles with search */
+function tiles(el, list, full) {
+  list.forEach(([n, u, c]) => {
+    const b = document.createElement("button"); b.className = "tile"; b.dataset.n = n.toLowerCase();
+    b.innerHTML = '<div style="background:' + (c || "hsl(" + ((n.length * 47) % 360) + ",45%,28%)") + '">' + n[0] + "</div><p></p>"; b.lastChild.textContent = n;
+    b.onclick = () => go(u, full); el.appendChild(b);
+  });
+}
+tiles($("#gameGrid"), GAMES, true); tiles($("#appGrid"), APPS, true);
+$$(".find").forEach((i) => i.oninput = () => $$("#" + i.dataset.for + " .tile").forEach((t) => t.style.display = t.dataset.n.includes(i.value.toLowerCase()) ? "" : "none"));
+
+/* browser tabs */
+const addr = $("#addr"); let ctl = null, tabs = [], cur = null;
+function draw() {
+  $("#tabList").innerHTML = ""; tabs.forEach((t) => { const d = document.createElement("div"); d.className = "tab" + (t === cur ? " on" : ""); d.innerHTML = "<span></span><i>&times;</i>"; d.firstChild.textContent = t.title; d.onclick = () => pick(t); d.lastChild.onclick = (e) => { e.stopPropagation(); close(t); }; $("#tabList").appendChild(d); });
+  $("#empty").style.display = cur && cur.url ? "none" : "flex";
+}
+function pick(t) { cur = t; tabs.forEach((x) => x.f.classList.toggle("on", x === t)); addr.value = t.url; draw(); }
+function close(t) { t.f.remove(); tabs = tabs.filter((x) => x !== t); if (!tabs.length) newTab(); else if (cur === t) pick(tabs[tabs.length - 1]); else draw(); }
+function newTab() {
+  const f = document.createElement("iframe"); f.title = "Page"; $("#stage").appendChild(f);
+  const t = { f, url: "", title: "New Tab", fr: null };
+  if (ctl) t.fr = ctl.createFrame(f, { plugins: [new $scramjetUtils.HttpCachePlugin(), new $scramjetUtils.UrlWatcherPlugin((u) => { t.url = String(u); try { t.title = new URL(t.url).hostname.replace(/^www\./, ""); } catch (e) {} if (t === cur) addr.value = t.url; draw(); }), new $scramjetUtils.CatchEscapedLinksPlugin((u) => new URL("/?goto=" + encodeURIComponent(u.href), location.origin))] });
+  tabs.push(t); pick(t); return t;
+}
+function go(url, full) {
+  setView("browser"); document.body.classList.toggle("full", !!full);
+  if (!ctl) { $("#emptyMsg").textContent = "The proxy is still starting. Try again in a moment."; return; }
+  if (!cur) newTab(); if (full && cur.url) newTab();
+  cur.url = url; addr.value = url; cur.fr.go(url); draw();
+}
+$("#newTab").onclick = () => newTab();
+$("#exitFull").onclick = () => document.body.classList.remove("full");
+$("#bar").onsubmit = (e) => { e.preventDefault(); if (addr.value.trim()) go(toUrl(addr.value)); };
+$("#homeSearch").onsubmit = (e) => { e.preventDefault(); const q = $("#q").value.trim(); if (q) go(toUrl(q)); };
+const inF = (fn) => () => { try { fn(cur.f.contentWindow); } catch (e) {} };
+$("#back").onclick = inF((w) => w.history.back()); $("#fwd").onclick = inF((w) => w.history.forward());
+$("#reload").onclick = () => { if (cur && cur.url) cur.fr.go(cur.url); };
+$("#fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+$("#homeBtn").onclick = () => setView("home");
+
+/* Evade AI */
+let chat = []; try { chat = JSON.parse(st("chat") || "[]"); } catch (e) {}
+function render() { const l = $("#log"); [...l.querySelectorAll(".msg")].forEach((m) => m.remove()); chat.forEach((m) => { const d = document.createElement("div"); d.className = "msg " + m.role; d.textContent = m.content; l.appendChild(d); }); $("#aiEmpty").hidden = chat.length > 0; l.scrollTop = l.scrollHeight; st("chat", JSON.stringify(chat.slice(-40))); }
+$("#newChat").onclick = () => { chat = []; $("#aiNote").hidden = true; render(); };
+$("#aiForm").onsubmit = async (e) => {
+  e.preventDefault(); const i = $("#aiIn"), q = i.value.trim(); if (!q) return; i.value = ""; $("#aiNote").hidden = true;
+  chat.push({ role: "user", content: q }); render();
+  try { const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: chat }) }); const d = await r.json(); if (!r.ok || !d.reply) throw 0; chat.push({ role: "assistant", content: d.reply }); }
+  catch (x) { $("#aiNote").hidden = false; } render();
 };
+$("#aiIn").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#aiForm").requestSubmit(); } };
+render();
 
-/* ---- helpers ---- */
-function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
-function toUrl(q) {
-  q = q.trim();
-  if (/^https?:\/\//i.test(q)) return q;
-  if (!/\s/.test(q) && q.indexOf(".") > 0 && !/\.$/.test(q)) return "https://" + q;
-  return (ENGINES[store("evade.engine")] || ENGINES.ddg) + encodeURIComponent(q);
-}
-function setView(v) { document.body.dataset.view = v; try { history.replaceState(null, "", v === "home" ? "/" : "/#" + v); } catch (e) {} }
-
-/* ---- letters that jump on hover ---- */
-document.querySelectorAll(".jump").forEach(function (el) {
-  var text = el.textContent;
-  el.setAttribute("aria-label", text);
-  el.textContent = "";
-  Array.from(text).forEach(function (ch) {
-    var s = document.createElement("span");
-    s.setAttribute("aria-hidden", "true");
-    s.textContent = ch === " " ? "\u00a0" : ch;
-    el.appendChild(s);
-  });
+/* settings */
+function applyCloak(k) { const c = CLOAKS[k]; document.title = c ? c[0] : "Evade"; let l = $("link[rel=icon]"); l.href = c ? c[1] : "data:,"; }
+$("#cloak").value = st("cloak") || ""; applyCloak($("#cloak").value);
+$("#cloak").onchange = (e) => { st("cloak", e.target.value); applyCloak(e.target.value); };
+$("#blank").onclick = () => { const w = open("about:blank"); if (!w) return alert("Allow pop-ups for this site, then try again."); const f = w.document.createElement("iframe"); f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0"; f.src = location.origin; w.document.body.style.margin = 0; w.document.body.appendChild(f); location.replace(st("purl") || "https://classroom.google.com/"); };
+$("#engine").value = st("engine") || "ddg"; $("#engine").onchange = (e) => st("engine", e.target.value);
+$("#theme").value = st("theme") || "forest"; $("#theme").onchange = (e) => { st("theme", e.target.value); document.documentElement.dataset.theme = e.target.value; };
+$("#purl").value = st("purl") || ""; $("#purl").onchange = (e) => st("purl", e.target.value.trim());
+const panicUrl = () => st("purl") || "https://classroom.google.com/";
+$("#pgo").onclick = () => { location.href = panicUrl(); };
+$("#pkShow").textContent = st("pk") || "not set"; let capturing = false;
+$("#pkCap").onclick = () => { capturing = true; $("#pkShow").textContent = "press keys..."; };
+$("#pkClr").onclick = () => { st("pk", ""); $("#pkShow").textContent = "not set"; };
+addEventListener("keydown", (e) => {
+  if (["Control", "Shift", "Alt", "Meta"].includes(e.key)) return;
+  const combo = [e.ctrlKey && "ctrl", e.altKey && "alt", e.shiftKey && "shift", e.metaKey && "meta", e.key.toLowerCase()].filter(Boolean).join("+");
+  if (capturing) { e.preventDefault(); capturing = false; st("pk", combo); $("#pkShow").textContent = combo; return; }
+  if (st("pk") && combo === st("pk")) { e.preventDefault(); location.href = panicUrl(); }
 });
+$("#guard").checked = st("guard") === "1";
+$("#guard").onchange = (e) => st("guard", e.target.checked ? "1" : "0");
+addEventListener("beforeunload", (e) => { if (st("guard") === "1") { e.preventDefault(); e.returnValue = ""; } });
 
-/* ---- sidebar ---- */
-document.querySelectorAll("#side .item").forEach(function (b) {
-  b.addEventListener("click", function () { setView(b.dataset.view); });
-});
-
-/* ---- settings ---- */
-(function () {
-  var eng = document.getElementById("engine"), th = document.getElementById("theme");
-  eng.value = store("evade.engine") || "ddg";
-  th.value = store("evade.theme") || "dark";
-  eng.addEventListener("change", function () { store("evade.engine", eng.value); });
-  th.addEventListener("change", function () { store("evade.theme", th.value); document.documentElement.dataset.theme = th.value; });
-})();
-
-/* ---- snake ---- */
-(function () {
-  var c = document.getElementById("snake"), x = c.getContext("2d"), N = 20, S = c.width / N, scoreEl = document.getElementById("score");
-  var s, d, n, f, over;
-  function food() { return { x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N) }; }
-  function reset() { s = [{ x: 10, y: 10 }]; d = { x: 1, y: 0 }; n = d; f = food(); over = false; scoreEl.textContent = 0; }
-  function step() {
-    if (over) return;
-    d = n;
-    var h = { x: (s[0].x + d.x + N) % N, y: (s[0].y + d.y + N) % N };
-    if (s.some(function (p) { return p.x === h.x && p.y === h.y; })) { over = true; return; }
-    s.unshift(h);
-    if (h.x === f.x && h.y === f.y) { f = food(); scoreEl.textContent = s.length - 1; } else s.pop();
-  }
-  function draw() {
-    var cs = getComputedStyle(document.documentElement);
-    var fg = cs.getPropertyValue("--fg").trim(), bg = cs.getPropertyValue("--bg").trim();
-    x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height);
-    x.fillStyle = fg;
-    s.forEach(function (p) { x.fillRect(p.x * S + 1, p.y * S + 1, S - 2, S - 2); });
-    x.strokeStyle = fg; x.strokeRect(f.x * S + 4, f.y * S + 4, S - 8, S - 8);
-    if (over) { x.font = "bold 18px sans-serif"; x.textAlign = "center"; x.fillText("Game over - press an arrow key", c.width / 2, c.height / 2); }
-  }
-  var keys = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
-  addEventListener("keydown", function (e) {
-    if (document.body.dataset.view !== "games") return;
-    var k = keys[e.key];
-    if (!k) return;
-    e.preventDefault();
-    if (over) reset();
-    if (k[0] !== -d.x || k[1] !== -d.y) n = { x: k[0], y: k[1] };
-  });
-  reset();
-  setInterval(function () { if (document.body.dataset.view === "games") { step(); draw(); } }, 110);
-})();
-
-/* ---- Scramjet browser ---- */
-const stage = document.getElementById("stage");
-const addr = document.getElementById("addr");
-const emptyMsg = document.getElementById("emptyMsg");
-let frame = null;
-let current = "";
-
-function open(url) {
-  setView("browser");
-  if (!frame) { emptyMsg.textContent = "The proxy is still starting. Try again in a moment."; return; }
-  current = url;
-  addr.value = url;
-  stage.classList.add("live");
-  frame.go(url);
-}
-
-function cards(list, el, cls) {
-  list.forEach(function (item) {
-    var b = document.createElement("button");
-    b.className = cls;
-    b.textContent = item[0];
-    b.addEventListener("click", function () { open(item[1]); });
-    el.appendChild(b);
-  });
-}
-cards(HOME_LINKS, document.getElementById("homeChips"), "");
-cards(GAMES, document.getElementById("gameGrid"), "card");
-cards(APPS, document.getElementById("appGrid"), "card");
-
-document.getElementById("homeSearch").addEventListener("submit", function (e) {
-  e.preventDefault();
-  var q = document.getElementById("q").value.trim();
-  if (q) open(toUrl(q));
-});
-document.getElementById("bar").addEventListener("submit", function (e) {
-  e.preventDefault();
-  if (addr.value.trim()) open(toUrl(addr.value));
-});
-function inFrame(fn) { return function () { try { fn(document.getElementById("sj-frame").contentWindow); } catch (e) {} }; }
-document.getElementById("back").addEventListener("click", inFrame(function (w) { w.history.back(); }));
-document.getElementById("fwd").addEventListener("click", inFrame(function (w) { w.history.forward(); }));
-document.getElementById("reload").addEventListener("click", function () { if (frame && current) frame.go(current); });
-
-/* open the right page from the address (#games, ?goto=...) */
-(function () {
-  var h = location.hash.replace("#", "");
-  if (["browser", "games", "apps", "settings"].indexOf(h) >= 0) document.body.dataset.view = h;
-})();
-
+/* start the proxy */
 try {
-  const controller = await initBootstrap();
-  frame = controller.createFrame(document.getElementById("sj-frame"), {
-    plugins: [
-      new $scramjetUtils.HttpCachePlugin(),
-      new $scramjetUtils.UrlWatcherPlugin((url) => { current = String(url); addr.value = current; }),
-      new $scramjetUtils.CatchEscapedLinksPlugin(
-        (url) => new URL(`/?goto=${encodeURIComponent(url.href)}`, location.origin)
-      ),
-    ],
-  });
-  var goto = new URLSearchParams(location.search).get("goto");
-  if (goto) open(goto);
-} catch (err) {
-  console.error(err);
-  emptyMsg.textContent = "Could not start the proxy: " + (err && err.message ? err.message : err);
-}
+  ctl = await initBootstrap(); newTab();
+  const g = new URLSearchParams(location.search).get("goto"); if (g) go(g);
+} catch (err) { console.error(err); $("#emptyMsg").textContent = "Could not start the proxy: " + (err && err.message ? err.message : err); }
+const h = location.hash.replace("#", ""); if (["games", "apps", "browser", "ai", "settings"].includes(h)) setView(h);

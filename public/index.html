@@ -1,90 +1,73 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>Evade</title>
-  <link rel="icon" href="data:,">
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem("evade.theme")||"dark"}catch(e){}</script>
-  <link rel="stylesheet" href="/index.css">
-  <script src="/bootstrap-init.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Evade</title>
+<link rel="icon" href="data:,">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("evade.theme")||"forest"}catch(e){}</script>
+<link rel="stylesheet" href="/index.css">
+<script src="/bootstrap-init.js"></script>
 </head>
 <body data-view="home">
-  <nav id="side">
-    <div class="brand jump">Evade</div>
-    <button class="item" data-view="home">
-      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></button>
-    <button class="item" data-view="browser">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>Browser</span></button>
-    <button class="item" data-view="games">
-      <svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="4"/><line x1="7" y1="11" x2="7" y2="14"/><line x1="5.5" y1="12.5" x2="8.5" y2="12.5"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.5" cy="13.5" r="1"/></svg><span>Games</span></button>
-    <button class="item" data-view="apps">
-      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Apps</span></button>
-    <button class="item" data-view="settings">
-      <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span>Settings</span></button>
-  </nav>
+<nav id="side">
+  <div class="brand"><b>Evade</b></div>
+  <button class="item" data-view="home" data-i="home"><svg></svg><span>Home</span></button>
+  <button class="item" data-view="games" data-i="games"><svg></svg><span>Games</span></button>
+  <button class="item" data-view="apps" data-i="apps"><svg></svg><span>Apps</span></button>
+  <button class="item" data-view="browser" data-i="globe"><svg></svg><span>Browser</span></button>
+  <button class="item" data-open="https://open.spotify.com/" data-i="music"><svg></svg><span>Music</span></button>
+  <button class="item" data-view="ai" data-i="ai"><svg></svg><span>AI</span></button>
+  <button class="item" data-view="settings" data-i="settings"><svg></svg><span>Settings</span></button>
+  <button id="tog" aria-label="Collapse sidebar">&#8249;</button>
+</nav>
+<main>
+  <section id="v-home" class="view center">
+    <h1 class="title jump">Evade</h1>
+    <form id="homeSearch" class="search"><input id="q" placeholder="Search or enter a url" autocomplete="off"><button aria-label="Go">&rarr;</button></form>
+    <div class="chips"><button data-view="games">games</button><button data-view="apps">apps</button><button data-open="https://open.spotify.com/">music</button><button data-view="ai">ai</button><button data-view="settings">settings</button></div>
+    <div id="by">Built By SS3E</div>
+  </section>
 
-  <main>
-    <section id="v-home" class="view center">
-      <h1 class="title jump">Evade</h1>
-      <form id="homeSearch" class="search">
-        <input id="q" placeholder="Search or enter a web address" autocomplete="off" autofocus>
-        <button type="submit" aria-label="Go">&rarr;</button>
-      </form>
-      <div class="chips" id="homeChips"></div>
-    </section>
+  <section id="v-browser" class="view">
+    <div id="tabs"><span id="tabList"></span><button id="newTab" aria-label="New tab">+</button></div>
+    <form id="bar">
+      <button type="button" id="back">&larr;</button><button type="button" id="fwd">&rarr;</button><button type="button" id="reload">&#8635;</button>
+      <input id="addr" placeholder="enter url" autocomplete="off">
+      <button type="button" id="fs" title="Fullscreen">&#9974;</button><button type="button" id="homeBtn" title="Home">&#8962;</button>
+    </form>
+    <div id="stage"><div id="empty"><h2 class="jump">Evade</h2><p id="emptyMsg">Type an address or a search above.</p></div></div>
+    <button id="exitFull">&times; Show browser bar</button>
+  </section>
 
-    <section id="v-browser" class="view">
-      <form id="bar">
-        <button type="button" id="back" aria-label="Back">&larr;</button>
-        <button type="button" id="fwd" aria-label="Forward">&rarr;</button>
-        <button type="button" id="reload" aria-label="Reload">&#8635;</button>
-        <input id="addr" placeholder="Search or enter a web address" autocomplete="off">
-        <button type="submit" class="go">Go</button>
-      </form>
-      <div id="stage">
-        <div id="empty"><h2 class="jump">Evade</h2><p id="emptyMsg">Type an address or a search above.</p></div>
-        <iframe id="sj-frame" title="Page"></iframe>
-      </div>
-    </section>
+  <section id="v-games" class="view pagebox"><h2>Games</h2><input class="find" data-for="gameGrid" placeholder="Search games"><div class="grid" id="gameGrid"></div></section>
+  <section id="v-apps" class="view pagebox"><h2>Apps</h2><input class="find" data-for="appGrid" placeholder="Search apps"><div class="grid" id="appGrid"></div></section>
 
-    <section id="v-games" class="view pagebox">
-      <h2 class="jump">Games</h2>
-      <div class="panel snake">
-        <div class="snakehead"><b>Snake</b><span>Score: <i id="score">0</i></span></div>
-        <canvas id="snake" width="360" height="360"></canvas>
-        <p class="hint">Arrow keys or WASD</p>
-      </div>
-      <h3>Game sites</h3>
-      <div class="grid" id="gameGrid"></div>
-    </section>
+  <section id="v-ai" class="view ai">
+    <div class="aihead"><b>Evade AI</b><button id="newChat">+ New chat</button></div>
+    <div id="log"><div id="aiEmpty"><h2>What can I help with?</h2><p>Ask anything or work through a problem.</p></div></div>
+    <div id="aiNote" hidden>Evade AI is unavailable. It is starting or under heavy load. Please try again shortly.</div>
+    <form id="aiForm"><textarea id="aiIn" rows="1" placeholder="Ask anything..."></textarea><button aria-label="Send">&rarr;</button></form>
+    <p class="hint">AI can make mistakes. Chats stay in this browser.</p>
+  </section>
 
-    <section id="v-apps" class="view pagebox">
-      <h2 class="jump">Apps</h2>
-      <div class="grid" id="appGrid"></div>
-    </section>
-
-    <section id="v-settings" class="view pagebox">
-      <h2 class="jump">Settings</h2>
-      <div class="panel">
-        <label for="engine">Search engine</label>
-        <select id="engine">
-          <option value="ddg">DuckDuckGo</option>
-          <option value="bing">Bing</option>
-          <option value="google">Google</option>
-          <option value="brave">Brave Search</option>
-        </select>
-        <label for="theme">Theme</label>
-        <select id="theme">
-          <option value="dark">Black</option>
-          <option value="light">White</option>
-        </select>
-        <p class="hint">Saved automatically in this browser.</p>
-      </div>
-    </section>
-  </main>
-
-  <script type="module" src="/index.js"></script>
+  <section id="v-settings" class="view pagebox">
+    <h2>Settings</h2>
+    <div class="panel"><h3>Tab cloak</h3><p class="hint">Changes the tab title and icon.</p>
+      <select id="cloak"><option value="">None</option><option value="classroom">Google Classroom</option><option value="docs">Google Docs</option><option value="drive">Google Drive</option></select>
+      <h3>about:blank cloak</h3><p class="hint">Opens Evade inside an about:blank tab and moves this tab to your panic url.</p>
+      <button id="blank">Launch</button></div>
+    <div class="panel"><h3>Panic key</h3><p class="hint">Press capture, then your combo. Pressing it anywhere sends you to the panic url.</p>
+      <div class="row"><code id="pkShow">not set</code><button id="pkCap">capture</button><button id="pkClr">clear</button></div>
+      <h3>Panic url</h3><div class="row"><input id="purl" placeholder="https://classroom.google.com/"><button id="pgo">go now</button></div>
+      <label class="row"><input type="checkbox" id="guard"> Warn before closing or reloading</label></div>
+    <div class="panel"><h3>Search engine</h3>
+      <select id="engine"><option value="ddg">DuckDuckGo</option><option value="bing">Bing</option><option value="google">Google</option><option value="brave">Brave</option></select>
+      <h3>Theme</h3><select id="theme"><option value="forest">Forest</option><option value="black">Black</option></select>
+      <p class="hint">Saved in this browser.</p></div>
+  </section>
+</main>
+<script type="module" src="/index.js"></script>
 </body>
 </html>
