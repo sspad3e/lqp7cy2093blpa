@@ -119,3 +119,13 @@ body.play #player{display:block}
 #quick{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:620px}
 #quick button{display:flex;flex-direction:column;align-items:center;gap:7px;width:88px;padding:12px 6px;background:var(--pan);border:1px solid var(--line);border-radius:14px;font-size:12px;color:var(--mut)}
 #quick img{width:28px;height:28px;border-radius:7px}#quick button:hover{border-color:var(--fg);color:var(--fg)}
+
+/* games and apps: centered Evade + search, tiles in a panel */
+.pagebox{align-items:center;padding:30px 30px 30px 84px}
+.pagebox .title.sm{font-size:54px;flex:none}
+.sub{margin:4px 0 16px;color:var(--mut);letter-spacing:4px;font-size:12px;text-transform:uppercase;flex:none}
+.find{width:min(520px,100%);max-width:none;margin-bottom:22px;flex:none}
+.grid{width:min(940px,100%);padding:16px;background:var(--pan);border:1px solid var(--line);border-radius:20px;flex:none}
+/* tabs start on the left, music has no close button, new tabs are black */
+#tabs{justify-content:flex-start}
+body[data-view=music] #pclose{display:none}

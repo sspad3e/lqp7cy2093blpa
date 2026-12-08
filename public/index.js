@@ -16,7 +16,7 @@ if (st("hid") === "1") document.body.classList.add("hid");
 const syncTog = () => { const h = document.body.classList.contains("hid"); $("#tog").textContent = h ? "\u203A" : "\u2039"; st("hid", h ? "1" : "0"); };
 $("#tog").onclick = () => { document.body.classList.toggle("hid"); syncTog(); }; syncTog();
 document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-view],[data-open]"); if (!b || b.closest("#v-browser")) return;
+  const b = e.target.closest("button[data-view],button[data-open]"); if (!b || b.closest("#v-browser")) return;
   if (b.dataset.open) play(b.dataset.open, "music"); else setView(b.dataset.view);
 });
 
@@ -42,7 +42,7 @@ function draw() {
   $("#empty").style.display = cur && cur.url ? "none" : "flex";
 }
 const fav = (u) => "https://www.google.com/s2/favicons?domain=" + new URL(u).hostname + "&sz=64";
-function pick(t) { cur = t; tabs.forEach((x) => x.f.classList.toggle("on", x === t)); addr.value = t.url; draw(); }
+function pick(t) { cur = t; tabs.forEach((x) => x.f.classList.toggle("on", x === t && !!x.url)); addr.value = t.url; draw(); }
 function close(t) { t.f.remove(); tabs = tabs.filter((x) => x !== t); if (!tabs.length) newTab(); else if (cur === t) pick(tabs[tabs.length - 1]); else draw(); }
 function newTab() {
   const f = document.createElement("iframe"); f.title = "Page"; $("#stage").appendChild(f);
@@ -54,7 +54,7 @@ function go(url, full) {
   setView("browser"); document.body.classList.toggle("full", !!full);
   if (!ctl) { $("#emptyMsg").textContent = "The proxy is still starting. Try again in a moment."; return; }
   if (!cur) newTab(); if (full && cur.url) newTab();
-  cur.url = url; addr.value = url; cur.fr.go(url); draw();
+  cur.url = url; addr.value = url; cur.f.classList.add("on"); cur.fr.go(url); draw();
 }
 $("#newTab").onclick = () => newTab();
 $("#exitFull").onclick = () => document.body.classList.remove("full");
