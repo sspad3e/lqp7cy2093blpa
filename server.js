@@ -18,7 +18,8 @@ app.post("/api/ai", express.json({ limit: "50kb" }), async (req, res) => {
 		.slice(-20)
 		.filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
 		.map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
-	if (!messages.length || messages[0].role !== "user") return res.status(400).json({ error: "bad request" });
+	while (messages.length && messages[0].role !== "user") messages.shift();
+	if (!messages.length) return res.status(400).json({ error: "bad request" });
 	try {
 		const r = await fetch("https://api.anthropic.com/v1/messages", {
 			method: "POST",
@@ -31,7 +32,7 @@ app.post("/api/ai", express.json({ limit: "50kb" }), async (req, res) => {
 			}),
 		});
 		const d = await r.json();
-		if (!r.ok) return res.status(502).json({ error: "upstream" });
+		if (!r.ok) { console.error("AI upstream error", r.status, JSON.stringify(d).slice(0, 300)); return res.status(502).json({ error: "upstream" }); }
 		res.json({ reply: (d.content || []).map((c) => c.text || "").join("") });
 	} catch (e) {
 		res.status(502).json({ error: "failed" });

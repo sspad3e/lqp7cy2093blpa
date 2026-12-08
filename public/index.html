@@ -13,20 +13,20 @@
 <body data-view="home">
 <nav id="side">
   <button class="item" data-view="home" data-i="home"><svg></svg><span>Home</span></button>
-  <button class="item" data-view="games" data-i="games"><svg></svg><span>Games</span></button>
-  <button class="item" data-view="apps" data-i="apps"><svg></svg><span>Apps</span></button>
   <button class="item" data-view="browser" data-i="globe"><svg></svg><span>Browser</span></button>
-  <button class="item" data-open="https://open.spotify.com/" data-i="music"><svg></svg><span>Music</span></button>
+  <button class="item" data-view="apps" data-i="apps"><svg></svg><span>Apps</span></button>
+  <button class="item" data-view="games" data-i="games"><svg></svg><span>Games</span></button>
+  <button class="item" data-open="https://open.spotify.com/" data-view="music" data-i="music"><svg></svg><span>Music</span></button>
   <button class="item" data-view="ai" data-i="ai"><svg></svg><span>AI</span></button>
   <button class="item" data-view="settings" data-i="settings"><svg></svg><span>Settings</span></button>
-  <button id="tog" aria-label="Collapse sidebar">&#8249;</button>
 </nav>
+<button id="tog" aria-label="Hide or show the sidebar">&#8249;</button>
 <main>
   <section id="v-home" class="view center">
     <h1 class="title jump">Evade</h1>
     <form id="homeSearch" class="search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="q" placeholder="search or enter a url" autocomplete="off"><button aria-label="Go">&rarr;</button></form>
     <div class="chips"><button data-view="games" data-i="games"><svg></svg>games</button><button data-view="apps" data-i="apps"><svg></svg>apps</button><button data-open="https://open.spotify.com/" data-i="music"><svg></svg>music</button><button data-view="ai" data-i="ai"><svg></svg>ai</button><button data-view="settings" data-i="settings"><svg></svg>settings</button></div>
-    <div id="by">Built By SS3E</div>
+    <div id="by">Built By <b>SS3E</b></div>
   </section>
 
   <section id="v-browser" class="view">
@@ -36,7 +36,7 @@
       <input id="addr" placeholder="enter url" autocomplete="off">
       <button type="button" id="fs" title="Fullscreen">&#9974;</button><button type="button" id="homeBtn" title="Home">&#8962;</button>
     </form>
-    <div id="stage"><div id="empty"><h2 class="jump">Evade</h2><p id="emptyMsg">Type an address or a search above.</p></div></div>
+    <div id="stage"><div id="empty"><h2 class="jump">Evade</h2><form id="emptySearch" class="search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="eq" placeholder="search or enter a url" autocomplete="off"><button aria-label="Go">&rarr;</button></form><div id="quick"></div><p id="emptyMsg">Type an address or a search above.</p></div></div>
     <button id="exitFull">&times; Show browser bar</button>
   </section>
 
@@ -85,6 +85,7 @@
     </div>
   </section>
 </main>
+<div id="player"><iframe id="pf" title="Site"></iframe><button id="pclose">&times; close</button></div>
 <script type="module" src="/index.js"></script>
 </body>
 </html>

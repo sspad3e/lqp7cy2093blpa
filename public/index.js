@@ -7,38 +7,41 @@ const ICONS = {home:"M3 10l9-7 9 7v10H3z",games:"M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const st = (k, v) => { try { if (v === undefined) return localStorage.getItem("evade." + k); localStorage.setItem("evade." + k, v); } catch (e) {} return null; };
 const toUrl = (q) => { q = q.trim(); if (/^https?:\/\//i.test(q)) return q; if (!/\s/.test(q) && q.indexOf(".") > 0 && !/\.$/.test(q)) return "https://" + q; return (ENGINES[st("engine")] || ENGINES.ddg) + encodeURIComponent(q); };
-const setView = (v) => { document.body.dataset.view = v; };
+const setView = (v) => { document.body.dataset.view = v; document.body.classList.remove("play"); };
 
 /* icons, jumping letters, sidebar toggle */
 $$("[data-i]").forEach((b) => { b.firstChild.innerHTML = '<path d="' + ICONS[b.dataset.i] + '"/>'; b.firstChild.setAttribute("viewBox", "0 0 24 24"); });
 $$(".jump").forEach((el) => { const t = el.textContent; el.setAttribute("aria-label", t); el.textContent = ""; [...t].forEach((c) => { const s = document.createElement("span"); s.setAttribute("aria-hidden", "true"); s.textContent = c; el.appendChild(s); }); });
-if (st("wide") === "1") document.body.classList.add("wide");
-$("#tog").onclick = () => { document.body.classList.toggle("wide"); st("wide", document.body.classList.contains("wide") ? "1" : "0"); };
+if (st("hid") === "1") document.body.classList.add("hid");
+const syncTog = () => { const h = document.body.classList.contains("hid"); $("#tog").textContent = h ? "\u203A" : "\u2039"; st("hid", h ? "1" : "0"); };
+$("#tog").onclick = () => { document.body.classList.toggle("hid"); syncTog(); }; syncTog();
 document.addEventListener("click", (e) => {
   const b = e.target.closest("[data-view],[data-open]"); if (!b || b.closest("#v-browser")) return;
-  if (b.dataset.open) go(b.dataset.open, true); else setView(b.dataset.view);
+  if (b.dataset.open) play(b.dataset.open, "music"); else setView(b.dataset.view);
 });
 
 /* tiles with logos and search */
-function tiles(el, list, full) {
+function tiles(el, list, view) {
   list.forEach(([n, u]) => {
     const b = document.createElement("button"); b.className = "tile"; b.dataset.n = n.toLowerCase();
     const d = document.createElement("div"), img = new Image(); img.alt = "";
     img.src = "https://www.google.com/s2/favicons?domain=" + new URL(u).hostname + "&sz=128";
     img.onerror = () => { d.innerHTML = "<b></b>"; d.firstChild.textContent = n[0]; };
     d.appendChild(img); const p = document.createElement("p"); p.textContent = n.toLowerCase();
-    b.append(d, p); b.onclick = () => go(u, full); el.appendChild(b);
+    b.append(d, p); b.onclick = () => play(u, view); el.appendChild(b);
   });
 }
-tiles($("#gameGrid"), GAMES, true); tiles($("#appGrid"), APPS, true);
+tiles($("#gameGrid"), GAMES, "games"); tiles($("#appGrid"), APPS, "apps");
 $$(".find").forEach((i) => i.oninput = () => $$("#" + i.dataset.for + " .tile").forEach((t) => t.style.display = t.dataset.n.includes(i.value.toLowerCase()) ? "" : "none"));
 
 /* browser tabs */
 const addr = $("#addr"); let ctl = null, tabs = [], cur = null;
 function draw() {
-  $("#tabList").innerHTML = ""; tabs.forEach((t) => { const d = document.createElement("div"); d.className = "tab" + (t === cur ? " on" : ""); d.innerHTML = "<span></span><i>&times;</i>"; d.firstChild.textContent = t.title; d.onclick = () => pick(t); d.lastChild.onclick = (e) => { e.stopPropagation(); close(t); }; $("#tabList").appendChild(d); });
+  $("#tabList").innerHTML = "";
+  tabs.forEach((t) => { const d = document.createElement("div"); d.className = "tab" + (t === cur ? " on" : ""); d.innerHTML = "<img><span></span><i>&times;</i>"; const im = d.children[0]; if (t.url) { try { im.src = fav(t.url); } catch (e) { im.style.display = "none"; } } else im.style.display = "none"; im.onerror = () => im.style.display = "none"; d.children[1].textContent = t.title; d.onclick = () => pick(t); d.children[2].onclick = (e) => { e.stopPropagation(); close(t); }; $("#tabList").appendChild(d); });
   $("#empty").style.display = cur && cur.url ? "none" : "flex";
 }
+const fav = (u) => "https://www.google.com/s2/favicons?domain=" + new URL(u).hostname + "&sz=64";
 function pick(t) { cur = t; tabs.forEach((x) => x.f.classList.toggle("on", x === t)); addr.value = t.url; draw(); }
 function close(t) { t.f.remove(); tabs = tabs.filter((x) => x !== t); if (!tabs.length) newTab(); else if (cur === t) pick(tabs[tabs.length - 1]); else draw(); }
 function newTab() {
@@ -63,6 +66,18 @@ $("#reload").onclick = () => { if (cur && cur.url) cur.fr.go(cur.url); };
 $("#fs").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 $("#homeBtn").onclick = () => setView("home");
 
+/* music, games and apps play in their own layer, not the browser */
+let pfr = null;
+function play(url, view) {
+  setView(view);
+  if (!ctl) return alert("The proxy is still starting. Try again in a moment.");
+  if (!pfr) pfr = ctl.createFrame($("#pf"), { plugins: [new $scramjetUtils.HttpCachePlugin(), new $scramjetUtils.CatchEscapedLinksPlugin((u) => new URL("/?goto=" + encodeURIComponent(u.href), location.origin))] });
+  document.body.classList.add("play"); pfr.go(url);
+}
+$("#pclose").onclick = () => { document.body.classList.remove("play"); if (document.body.dataset.view === "music") setView("home"); };
+[["YouTube","https://www.youtube.com/"],["GitHub","https://github.com/"],["Reddit","https://www.reddit.com/"],["Wikipedia","https://www.wikipedia.org/"],["DuckDuckGo","https://duckduckgo.com/"],["Twitch","https://www.twitch.tv/"]].forEach(([n, u]) => { const b = document.createElement("button"); b.innerHTML = "<img><span></span>"; b.firstChild.src = fav(u); b.lastChild.textContent = n.toLowerCase(); b.onclick = () => go(u); $("#quick").appendChild(b); });
+$("#emptySearch").onsubmit = (e) => { e.preventDefault(); const q = $("#eq").value.trim(); if (q) go(toUrl(q)); };
+
 /* Evade AI */
 let chats = [], ci = -1; try { chats = JSON.parse(st("chats") || "[]"); } catch (e) {}
 const msgs = () => (ci >= 0 && chats[ci] ? chats[ci].msgs : []);
@@ -80,8 +95,12 @@ $("#aiForm").onsubmit = async (e) => {
   e.preventDefault(); const i = $("#aiIn"), q = i.value.trim(); if (!q) return; i.value = ""; $("#aiNote").hidden = true;
   if (ci < 0) { chats.unshift({ title: q.slice(0, 32), msgs: [] }); ci = 0; }
   const c = chats[ci]; c.msgs.push({ role: "user", content: q }); render();
-  try { const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: c.msgs }) }); const d = await r.json(); if (!r.ok || !d.reply) throw 0; c.msgs.push({ role: "assistant", content: d.reply }); }
-  catch (x) { $("#aiNote").hidden = false; } render();
+  try {
+    const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: c.msgs }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.reply) { $("#aiNote").innerHTML = r.status === 503 ? "<b>Evade AI isn't set up yet</b><br>The site owner needs to add an ANTHROPIC_API_KEY secret in Fly." : "<b>Evade AI is unavailable</b><br>Please try again shortly."; throw 0; }
+    c.msgs.push({ role: "assistant", content: d.reply });
+  } catch (x) { $("#aiNote").hidden = false; } render();
 };
 $("#aiIn").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#aiForm").requestSubmit(); } };
 render();
