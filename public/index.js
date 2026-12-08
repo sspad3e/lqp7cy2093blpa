@@ -74,6 +74,7 @@ function play(url, view) {
   if (!pfr) pfr = ctl.createFrame($("#pf"), { plugins: [new $scramjetUtils.HttpCachePlugin(), new $scramjetUtils.CatchEscapedLinksPlugin((u) => new URL("/?goto=" + encodeURIComponent(u.href), location.origin))] });
   document.body.classList.add("play"); pfr.go(url);
 }
+$("#pclose").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 $("#pclose").onclick = () => { document.body.classList.remove("play"); if (document.body.dataset.view === "music") setView("home"); };
 [["YouTube","https://www.youtube.com/"],["GitHub","https://github.com/"],["Reddit","https://www.reddit.com/"],["Wikipedia","https://www.wikipedia.org/"],["DuckDuckGo","https://duckduckgo.com/"],["Twitch","https://www.twitch.tv/"],["Spotify","https://open.spotify.com/"],["Discord","https://discord.com/app"]].forEach(([n, u]) => { const b = document.createElement("button"); b.innerHTML = "<img><span></span>"; b.firstChild.src = fav(u); b.lastChild.textContent = n.toLowerCase(); b.onclick = () => go(u); $("#quick").appendChild(b); });
 $("#emptySearch").onsubmit = (e) => { e.preventDefault(); const q = $("#eq").value.trim(); if (q) go(toUrl(q)); };
