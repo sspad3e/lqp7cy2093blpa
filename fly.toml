@@ -14,4 +14,3 @@ primary_region = "iad"
   cpu_kind = "shared"
   cpus = 1
   memory = "512mb"
-  
