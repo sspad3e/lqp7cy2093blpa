@@ -4,7 +4,7 @@ primary_region = "iad"
 [build]
 
 [http_service]
-  internal_port = 3030
+  internal_port = 8080
   force_https = true
   auto_stop_machines = "stop"
   auto_start_machines = true
@@ -14,3 +14,4 @@ primary_region = "iad"
   cpu_kind = "shared"
   cpus = 1
   memory = "512mb"
+  
