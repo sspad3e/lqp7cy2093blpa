@@ -1,15 +1,16 @@
-/* Evade frontend on Scramjet. Edit GAMES and APPS to change the tiles: [name, url, color] */
-const SITES = [["Poki","https://poki.com/"],["CrazyGames","https://www.crazygames.com/"],["Coolmath Games","https://www.coolmathgames.com/"],["Y8","https://www.y8.com/"],["Miniclip","https://www.miniclip.com/games/en/"],["Kongregate","https://www.kongregate.com/"],["Armor Games","https://armorgames.com/"],["Addicting Games","https://www.addictinggames.com/"],["Newgrounds","https://www.newgrounds.com/"],["itch.io","https://itch.io/games/browser"],["Game Distribution","https://gamedistribution.com/"],["Chess.com","https://www.chess.com/play"],["Lichess","https://lichess.org/"],["2048","https://play2048.co/"],["Cookie Clicker","https://orteil.dashnet.org/cookieclicker/"],["Slither.io","https://slither.io/"],["Agar.io","https://agar.io/"],["Krunker","https://krunker.io/"],["Wordle","https://www.nytimes.com/games/wordle/index.html"],["TypeRacer","https://play.typeracer.com/"],["GeoGuessr","https://www.geoguessr.com/"],["Little Alchemy 2","https://littlealchemy2.com/"],["Roblox","https://www.roblox.com/"],["Now.gg","https://now.gg/"]];
-const CG = (n, x) => [n, "https://www.crazygames.com/game/" + x], PK = (n, x) => [n, "https://poki.com/en/g/" + x];
-const GAMES = [CG("Slope","slope"),CG("Cookie Clicker","cookie-clicker"),CG("Moto X3M","moto-x3m"),CG("Vex 4","vex-4"),CG("Vex 5","vex-5"),CG("Drift Hunters","drift-hunters"),CG("1v1.LOL","1v1-lol"),CG("Krunker","krunker-io"),CG("Shell Shockers","shell-shockers"),CG("Smash Karts","smash-karts"),CG("Venge.io","venge-io"),CG("Bullet Force","bullet-force"),CG("Tunnel Rush","tunnel-rush"),CG("Stickman Hook","stickman-hook"),CG("Basketball Stars","basketball-stars"),CG("Madalin Stunt Cars 2","madalin-stunt-cars-2"),CG("Bloxd.io","bloxd-io"),CG("Skribbl.io","skribbl-io"),CG("Paper.io 2","paper-io-2"),CG("Zombs Royale","zombs-royale-io"),CG("Deadshot.io","deadshot-io"),CG("Drive Mad","drive-mad"),PK("Subway Surfers","subway-surfers"),PK("Temple Run 2","temple-run-2"),PK("Drift Boss","drift-boss"),PK("8 Ball Billiards","8-ball-billiards-classic"),["Run 3","https://www.coolmathgames.com/0-run-3"],["Fireboy & Watergirl","https://www.coolmathgames.com/0-fireboy-and-watergirl-1-the-forest-temple"],["Bad Ice-Cream","https://www.coolmathgames.com/0-bad-ice-cream"],["Slither.io","https://slither.io/"],["Agar.io","https://agar.io/"],["Diep.io","https://diep.io/"],["Bonk.io","https://bonk.io/"],["Moomoo.io","https://moomoo.io/"],["Wormate.io","https://wormate.io/"],["Evoworld.io","https://evoworld.io/"],["Deeeep.io","https://deeeep.io/"],["Hole.io","https://hole-io.com/"],["Chess","https://lichess.org/"],["2048","https://play2048.co/"],["Chrome Dino","https://chromedino.com/"],["Flappy Bird","https://flappybird.io/"],["Tetris","https://tetris.com/play-tetris"],["Pac-Man","https://www.google.com/logos/2010/pacman10-i.html"],["Wordle","https://www.nytimes.com/games/wordle/index.html"],["Little Alchemy 2","https://littlealchemy2.com/"],["TypeRacer","https://play.typeracer.com/"],["Minesweeper","https://minesweeper.online/"],["Sudoku","https://sudoku.com/"],["Cookie Clicker (Orteil)","https://orteil.dashnet.org/cookieclicker/"]];
+/* Evade frontend on Scramjet. Edit APPS for the apps page; add lowercase titles to HIDE to hide gn-math games. */
+/* gn-math games load from the catalog at runtime. Titles listed here are hidden from the grid. */
+const HIDE = [];
 const APPS = [["YouTube","https://www.youtube.com/","#e11"],["Spotify","https://open.spotify.com/","#1db954"],["SoundCloud","https://soundcloud.com/","#f50"],["Twitch","https://www.twitch.tv/","#7b3fe4"],["Netflix","https://www.netflix.com/","#b00"],["TikTok","https://www.tiktok.com/","#111"],["Discord","https://discord.com/app","#5865f2"],["Reddit","https://www.reddit.com/","#ff4500"],["X","https://x.com/","#222"],["Instagram","https://www.instagram.com/","#c13584"],["Pinterest","https://www.pinterest.com/","#c8232c"],["GitHub","https://github.com/","#333"],["Tubi","https://tubitv.com/","#6a1bd7"],["Pluto TV","https://pluto.tv/","#c9a800"],["GeForce Now","https://play.geforcenow.com/","#4c8b00"],["Wikipedia","https://www.wikipedia.org/","#555"],["Google","https://www.google.com/","#4285f4"],["Internet Archive","https://archive.org/","#2a6"],["Gauth","https://www.gauthmath.com/","#e22"],["Canva","https://www.canva.com/","#7d2ae8"],["Khan Academy","https://www.khanacademy.org/","#14bf96"],["Quizlet","https://quizlet.com/","#4255ff"],["Desmos","https://www.desmos.com/calculator","#2a8a3a"],["Google Translate","https://translate.google.com/","#4285f4"]];
-const ENGINES = {ddg:"https://duckduckgo.com/?q=",google:"https://www.google.com/search?q=",bing:"https://www.bing.com/search?q=",brave:"https://search.brave.com/search?q=",yahoo:"https://search.yahoo.com/search?p=",startpage:"https://www.startpage.com/do/search?q=",ecosia:"https://www.ecosia.org/search?q=",qwant:"https://www.qwant.com/?q=",yandex:"https://yandex.com/search/?text="};
+const ENGINES = {ddg:"https://duckduckgo.com/?q=",google:"https://www.google.com/search?q=",brave:"https://search.brave.com/search?q=",bing:"https://www.bing.com/search?q="};
+const ENGCOLOR = {ddg:"#de5833",google:"#4285f4",brave:"#fb542b",bing:"#0c8484"};
+const ENGSITE = {ddg:["duckduckgo","duckduckgo.com"],google:["google","google.com"],brave:["brave","search.brave.com"],bing:["bing","bing.com"]};
 const CLOAKS = {classroom:["Home","https://ssl.gstatic.com/classroom/favicon.png"],docs:["Google Docs","https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico"],drive:["My Drive - Google Drive","https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_48dp.png"]};
 const ICONS = {home:"M3 10l9-7 9 7v10H3z",games:"M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5 2l-1-1H8l-1 1a3 3 0 0 1-5-2v-2a4 4 0 0 1 4-4zM8 11v3M6.5 12.5h3",apps:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",globe:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",music:"M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",ai:"M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z",settings:"M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M16 4v4M10 10v4M18 16v4"};
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const st = (k, v) => { try { if (v === undefined) return localStorage.getItem("evade." + k); localStorage.setItem("evade." + k, v); } catch (e) {} return null; };
 const toUrl = (q) => { q = q.trim(); if (/^https?:\/\//i.test(q)) return q; if (!/\s/.test(q) && q.indexOf(".") > 0 && !/\.$/.test(q)) return "https://" + q; return (ENGINES[st("engine")] || ENGINES.ddg) + encodeURIComponent(q); };
-const setView = (v) => { document.body.dataset.view = v; document.body.classList.remove("play"); if (v === "browser" && !ctl) showCard(); };
+const setView = (v) => { document.body.dataset.view = v; document.body.classList.remove("play", "gm"); stopZone(); if (v === "browser" && !ctl) showCard(); if (v === "games") loadZones(); };
 const splash = $("#splash"), fill = $("#barFill"), smsg = $("#splMsg"); let finished = false;
 const rider = $("#rider");
 const prog = (p, t) => { const x = "calc(15px + " + (p / 100) + " * (100% - 30px))"; fill.style.width = x; rider.style.left = x; if (t) smsg.textContent = t; };
@@ -19,6 +20,25 @@ prog(25, "loading..."); setTimeout(fin, 7000);
 /* icons, jumping letters, sidebar toggle */
 $$("[data-i]").forEach((b) => { b.firstChild.innerHTML = '<path d="' + ICONS[b.dataset.i] + '"/>'; b.firstChild.setAttribute("viewBox", "0 0 24 24"); });
 $$(".jump").forEach((el) => { const t = el.textContent; el.setAttribute("aria-label", t); el.textContent = ""; [...t].forEach((c) => { const s = document.createElement("span"); s.setAttribute("aria-hidden", "true"); s.textContent = c; el.appendChild(s); }); });
+/* little silver dots floating on the home page and the new tab page */
+const dotCvs = $$("canvas.dots").map((c) => ({ c, x: c.getContext("2d"), d: [], w: 0, h: 0 })), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const mkDot = (w, h) => ({ x: Math.random() * w, y: Math.random() * h, r: 0.5 + Math.random() * 1.1, vx: (Math.random() - 0.5) * 0.14, vy: -0.03 - Math.random() * 0.16, a: 0.28 + Math.random() * 0.55, ph: Math.random() * 6.28 });
+function dotsFrame(t) {
+  dotCvs.forEach((o) => {
+    if (!o.c.offsetParent) return; const w = o.c.clientWidth, h = o.c.clientHeight; if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (o.w !== w || o.h !== h) { o.w = w; o.h = h; o.c.width = w * dpr; o.c.height = h * dpr; o.d = Array.from({ length: Math.min(120, Math.round(w * h / 15000)) }, () => mkDot(w, h)); }
+    const x = o.x; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+    o.d.forEach((p) => {
+      if (!calm) { p.x += p.vx; p.y += p.vy; if (p.y < -4) { p.y = h + 4; p.x = Math.random() * w; } if (p.x < -4) p.x = w + 4; else if (p.x > w + 4) p.x = -4; }
+      const a = calm ? p.a : p.a * (0.7 + 0.3 * Math.sin(t / 1100 + p.ph));
+      if (p.r > 1.1) { x.beginPath(); x.arc(p.x, p.y, p.r * 3.2, 0, 6.283); x.fillStyle = "rgba(205,210,220," + (a * 0.1) + ")"; x.fill(); }
+      x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.283); x.fillStyle = "rgba(218,222,230," + a + ")"; x.fill();
+    });
+  });
+  requestAnimationFrame(dotsFrame);
+}
+requestAnimationFrame(dotsFrame);
 if (st("hid") === "1") document.body.classList.add("hid");
 const syncTog = () => { const h = document.body.classList.contains("hid"); $("#tog").textContent = h ? "\u203A" : "\u2039"; st("hid", h ? "1" : "0"); };
 $("#tog").onclick = () => { document.body.classList.toggle("hid"); syncTog(); }; syncTog();
@@ -27,27 +47,50 @@ document.addEventListener("click", (e) => {
   if (b.dataset.open) play(b.dataset.open, "music"); else setView(b.dataset.view);
 });
 
-/* tiles */
-function tiles(el, list, view, art) {
-  const frag = document.createDocumentFragment();
-  list.forEach(([n, u, c]) => {
-    const b = document.createElement("button"); b.className = "tile"; b.dataset.n = n.toLowerCase();
-    const d = document.createElement("div"), img = new Image(); img.alt = ""; img.loading = "lazy"; img.decoding = "async";
-    img.src = "https://www.google.com/s2/favicons?domain=" + new URL(u).hostname + "&sz=128"; img.onerror = () => img.remove();
-    if (art) {
-      const hue = [...n].reduce((a, ch) => a + ch.charCodeAt(0) * 7, 0) % 360;
-      d.style.background = "linear-gradient(135deg,hsl(" + hue + ",50%,30%),hsl(" + ((hue + 50) % 360) + ",55%,12%))";
-      const t = document.createElement("b"); t.textContent = n.replace(/[^A-Za-z0-9]/g, "").slice(0, 2); d.appendChild(t); img.className = "badge";
-    } else if (c) d.style.background = "color-mix(in srgb," + c + " 40%,#000)";
-    d.appendChild(img); const p = document.createElement("p"); p.textContent = n.toLowerCase();
-    b.append(d, p); b.onclick = () => play(u, view, art); frag.appendChild(b);
-  });
-  el.appendChild(frag);
+/* cards: apps and gn-math games share one look */
+const favSrc = (u, n) => "https://www.google.com/s2/favicons?domain=" + new URL(u).hostname + "&sz=" + (n || 128);
+function makeCard(name, onclick) {
+  const b = document.createElement("button"); b.className = "gt"; b.dataset.n = name.toLowerCase();
+  const d = document.createElement("div"); d.className = "th"; const p = document.createElement("p"); p.textContent = name.toLowerCase();
+  b.append(d, p); b.onclick = onclick; return [b, d];
 }
-tiles($("#gameGrid"), GAMES, "games", true); tiles($("#siteGrid"), SITES, "games"); tiles($("#appGrid"), APPS, "apps");
-$$(".find").forEach((i) => i.oninput = () => { const sec = i.closest(".view"), q = i.value.toLowerCase(); let n = 0; sec.querySelectorAll(".grid:not([hidden]) .tile").forEach((t) => { const ok = t.dataset.n.includes(q); t.style.display = ok ? "" : "none"; if (ok) n++; }); sec.querySelector(".count").textContent = n + (sec.id === "v-apps" ? " apps" : " games"); });
-$$(".seg button").forEach((b) => b.onclick = () => { $$(".seg button").forEach((x) => x.classList.toggle("on", x === b)); $("#gameGrid").hidden = b.dataset.g !== "gameGrid"; $("#siteGrid").hidden = b.dataset.g !== "siteGrid"; $("#v-games .find").dispatchEvent(new Event("input")); });
-$$(".find").forEach((i) => i.dispatchEvent(new Event("input")));
+function bindFind(input, grid, countEl) {
+  const run = () => { const q = input.value.trim().toLowerCase(); let n = 0; grid.querySelectorAll(".gt").forEach((t) => { const ok = !q || t.dataset.n.includes(q); t.hidden = !ok; if (ok) n++; }); countEl.textContent = n + " available"; };
+  input.oninput = run; run();
+}
+(function apps() {
+  const g = $("#appGrid"), frag = document.createDocumentFragment();
+  APPS.forEach(([n, u, c]) => { const [b, d] = makeCard(n, () => play(u, "apps", false)); d.style.background = "color-mix(in srgb," + c + " 38%,#050505)"; const i = new Image(); i.alt = ""; i.loading = "lazy"; i.className = "fav"; i.src = favSrc(u); i.onerror = () => { const t = document.createElement("b"); t.textContent = n[0]; t.className = "ltr"; i.replaceWith(t); }; d.appendChild(i); frag.appendChild(b); });
+  g.appendChild(frag); bindFind($("#afind"), g, $("#acount"));
+})();
+
+/* games: tabs row like the reference, one tab per source */
+const COVERS = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/";
+let zones = [], gnState = "idle";
+const SOURCES = [{ id: "gn-math", icon: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" }];
+SOURCES.forEach((src, i) => { const b = document.createElement("button"); b.className = "gtab" + (i === 0 ? " on" : ""); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + src.icon + '"/></svg><span></span>'; b.lastChild.textContent = src.id; $("#gtabs").appendChild(b); });
+const coverFile = (z) => String(z.cover || "").replace("{COVER_URL}", "").replace(/^\/+/, "");
+const gameFile = (z) => { const u = String(z.url || ""); return u.indexOf("{HTML_URL}") === 0 ? u.replace("{HTML_URL}", "").replace(/^\/+/, "") : ""; };
+function paintGames() {
+  const g = $("#gameGrid"), frag = document.createDocumentFragment(); g.textContent = "";
+  zones.forEach((z) => {
+    const [b, d] = makeCard(z.name, () => playZone(z));
+    const f = coverFile(z); if (f) { const i = new Image(); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.src = COVERS + f; let tried = 0; i.onerror = () => { if (!tried++) i.src = "/gn/cover/" + f.split("/").pop(); else i.remove(); }; d.appendChild(i); }
+    frag.appendChild(b);
+  });
+  g.appendChild(frag); bindFind($("#gfind"), g, $("#gcount"));
+}
+async function loadZones() {
+  if (gnState === "loading" || gnState === "ok") return; gnState = "loading"; $("#gcount").textContent = "loading games...";
+  const urls = ["/gn/zones.json", "https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json", "https://cdn.jsdelivr.net/gh/gn-math/assets@main/zones.json"];
+  for (const u of urls) {
+    try { const r = await fetch(u); if (!r.ok) continue; const j = await r.json(); if (!Array.isArray(j)) continue;
+      zones = j.filter((z) => z && z.id >= 0 && z.name && z.url && HIDE.indexOf(String(z.name).toLowerCase()) < 0);
+      gnState = "ok"; paintGames(); return; } catch (e) {}
+  }
+  gnState = "idle"; $("#gcount").innerHTML = 'could not load games. <a href="#" id="gretry">try again</a>';
+  $("#gretry").onclick = (e) => { e.preventDefault(); loadZones(); };
+}
 prog(60, "building...");
 
 /* browser tabs with their own history */
@@ -111,13 +154,40 @@ function play(url, view, game) {
   setView(view);
   if (!ctl) return alert("The proxy is still starting. Try again in a moment.");
   if (!pfr) { pfr = ctl.createFrame($("#pf"), { plugins: [new $scramjetUtils.HttpCachePlugin(), new $scramjetUtils.CatchEscapedLinksPlugin((u) => new URL("/?goto=" + encodeURIComponent(u.href), location.origin))] }); $("#pf").addEventListener("load", () => isolate(0)); }
-  gameMode = !!game; document.body.classList.add("play"); pfr.go(url);
+  stopZone(); document.body.classList.remove("gm"); gameMode = !!game; document.body.classList.add("play"); pfr.go(url);
   if (game && document.fullscreenEnabled && !document.fullscreenElement) $("#player").requestFullscreen().catch(() => {});
   isolate(0);
 }
+/* gn-math games: fetch the game's html and write it into its own frame, same as gn-math does */
+let zTok = 0;
+function stopZone() { zTok++; const f = $("#gf"); if (f && f.getAttribute("src") !== "about:blank") f.src = "about:blank"; const m = $("#gmsg"); if (m) m.hidden = true; }
+async function playZone(z) {
+  const file = gameFile(z);
+  if (!file) { if (/^https?:\/\//i.test(z.url)) go(z.url); return; }
+  const k = ++zTok, f = $("#gf"), m = $("#gmsg");
+  document.body.classList.add("play", "gm"); gameMode = false; f.src = "about:blank";
+  m.hidden = false; m.textContent = "loading " + z.name.toLowerCase() + "...";
+  if (document.fullscreenEnabled && !document.fullscreenElement) $("#player").requestFullscreen().catch(() => {});
+  let html = "";
+  for (const u of ["/gn/html/" + file, "https://cdn.jsdelivr.net/gh/freebuisness/html@main/" + file, "https://cdn.jsdelivr.net/gh/gn-math/html@main/" + file]) {
+    try { const r = await fetch(u); if (r.ok) { html = await r.text(); if (html) break; } } catch (e) {}
+  }
+  if (k !== zTok) return;
+  if (!html) { m.textContent = "couldn't load " + z.name.toLowerCase() + ". close and try again."; return; }
+  m.hidden = true;
+  const d = f.contentDocument; d.open(); d.write(html); d.close(); try { f.contentWindow.focus(); } catch (e) {}
+}
 $("#pclose").innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-$("#pclose").onclick = () => { gameMode = false; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.body.classList.remove("play"); if (document.body.dataset.view === "music") setView("home"); };
-[["YouTube","https://www.youtube.com/"],["GitHub","https://github.com/"],["Reddit","https://www.reddit.com/"],["Wikipedia","https://www.wikipedia.org/"],["DuckDuckGo","https://duckduckgo.com/"],["Twitch","https://www.twitch.tv/"],["Spotify","https://open.spotify.com/"],["Discord","https://discord.com/app"]].forEach(([n, u]) => { const b = document.createElement("button"); b.innerHTML = "<img><span></span>"; b.firstChild.src = fav(u); b.lastChild.textContent = n.toLowerCase(); b.onclick = () => go(u); $("#quick").appendChild(b); });
+$("#pclose").onclick = () => { gameMode = false; stopZone(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.body.classList.remove("play", "gm"); if (document.body.dataset.view === "music") setView("home"); };
+const QUICK = [
+  ["youtube", "https://www.youtube.com/", '<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/>'],
+  ["github", "https://github.com/", '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>'],
+  ["discord", "https://discord.com/app", '<path d="M8.5 17.5 7.6 19c-1.7-.4-3.300-1.200-4.900-2.400-.3-3 .5-6 2.300-9 1.600-.8 3.200-1.200 4.800-1.400l.5 1.100a15 15 0 0 1 3.400 0l.5-1.100c1.600.2 3.200.6 4.800 1.400 1.800 3 2.600 6 2.300 9-1.600 1.200-3.200 2-4.900 2.400l-.9-1.500"/><path d="M7.500 16c3 1.400 6 1.400 9 0"/><circle cx="9" cy="12.500" r="1.100"/><circle cx="15" cy="12.500" r="1.100"/>'],
+  ["twitter", "https://x.com/", '<path d="M4 4l16 16M20 4 4 20" stroke-width="2.400"/>'],
+  ["reddit", "https://www.reddit.com/", '<ellipse cx="12" cy="14" rx="8" ry="5.500"/><circle cx="4.500" cy="11.500" r="1.800"/><circle cx="19.500" cy="11.500" r="1.800"/><circle cx="9" cy="13.500" r=".9"/><circle cx="15" cy="13.500" r=".9"/><path d="M9.500 16.500c1.500 1 3.500 1 5 0M12 8.500 13.200 3.500l4 1M17.200 4.500m-1 0a1 1 0 1 0 2 0 1 1 0 1 0-2 0"/>'],
+  ["instagram", "https://www.instagram.com/", '<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.370A4 4 0 1 1 12.630 8 4 4 0 0 1 16 11.370z"/><path d="M17.500 6.500h.01"/>'],
+];
+QUICK.forEach(([n, u, p]) => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = '<svg viewBox="0 0 24 24">' + p + "</svg><span></span>"; b.lastChild.textContent = n; b.onclick = () => go(u); $("#quick").appendChild(b); });
 $("#emptySearch").onsubmit = (e) => { e.preventDefault(); const q = $("#eq").value.trim(); if (q) go(toUrl(q)); };
 
 /* Evade AI */
@@ -170,19 +240,15 @@ $("#blank").onclick = () => {
   location.replace(panicUrl());
 };
 $("#fileCloak").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([cloakPage()], { type: "text/html" })); a.download = "Evade.html"; a.click(); };
-const ENGNAMES = { ddg: "DuckDuckGo", google: "Google", bing: "Bing", brave: "Brave", yahoo: "Yahoo", startpage: "Startpage", ecosia: "Ecosia", qwant: "Qwant", yandex: "Yandex" };
-function setEngine(k) { if (!ENGINES[k]) k = "ddg"; st("engine", k); $("#engLabel").textContent = k; $("#engine").value = k; $$("#engMenu button").forEach((b) => b.classList.toggle("on", b.dataset.k === k)); }
-Object.keys(ENGNAMES).forEach((k) => { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.textContent = ENGNAMES[k]; b.onclick = () => { setEngine(k); $("#engMenu").hidden = true; }; $("#engMenu").appendChild(b); });
+function engLogo(k) {
+  const i = new Image(); i.alt = ENGSITE[k][0]; i.src = "https://www.google.com/s2/favicons?domain=" + ENGSITE[k][1] + "&sz=64";
+  i.onerror = () => { const x = document.createElement("span"); x.className = "ph"; x.textContent = ENGSITE[k][0][0]; x.style.background = ENGCOLOR[k]; x.style.color = "#fff"; i.replaceWith(x); }; return i;
+}
+function setEngine(k) { if (!ENGINES[k]) k = "ddg"; st("engine", k); $("#engBtn").textContent = ""; $("#engBtn").appendChild(engLogo(k)); $("#engBtn").title = ENGSITE[k][0]; $("#engine").value = k; $$("#engMenu button").forEach((b) => b.classList.toggle("on", b.dataset.k === k)); }
+Object.keys(ENGINES).forEach((k) => { const b = document.createElement("button"); b.type = "button"; b.dataset.k = k; b.appendChild(engLogo(k)); const t = document.createElement("span"); t.textContent = ENGSITE[k][0]; b.appendChild(t); b.onclick = () => { setEngine(k); $("#engMenu").hidden = true; }; $("#engMenu").appendChild(b); });
 $("#engBtn").onclick = (e) => { e.stopPropagation(); $("#engMenu").hidden = !$("#engMenu").hidden; };
 document.addEventListener("click", () => { $("#engMenu").hidden = true; });
 setEngine(st("engine") || "ddg"); $("#engine").onchange = (e) => setEngine(e.target.value);
-const THEMES = [["black","black & white","#000,#222"],["white","white","#fff,#cfcfcf"],["forest","forest","#06150d,#2a7a4b"],["ocean","ocean","#050f1c,#0f6aa8"],["sunrise","sunrise","#1a0b08,#d9622b"],["violet","violet","#0e0716,#7a3fd0"]];
-const curTheme = () => THEMES.some((t) => t[0] === st("theme")) ? st("theme") : "black";
-THEMES.forEach(([id, name, g]) => { const b = document.createElement("button"); b.className = "th" + (id === curTheme() ? " on" : ""); b.style.background = "linear-gradient(135deg," + g + ")"; b.textContent = name; b.onclick = () => { st("theme", id); document.documentElement.dataset.theme = id; $$(".th").forEach((x) => x.classList.toggle("on", x === b)); }; $("#themeGrid").appendChild(b); });
-const setBg = (u) => { if (u) document.documentElement.style.setProperty("--bgimg", "url(" + JSON.stringify(u) + ")"); else document.documentElement.style.removeProperty("--bgimg"); };
-$("#bgUrl").value = st("bg") || "";
-$("#bgSave").onclick = () => { const u = $("#bgUrl").value.trim(); st("bg", u); setBg(u); };
-$("#bgClear").onclick = () => { $("#bgUrl").value = ""; st("bg", ""); setBg(""); };
 $("#creditsBtn").onclick = () => { $("#credits").hidden = false; };
 $("#cclose").onclick = () => { $("#credits").hidden = true; };
 $("#credits").onclick = (e) => { if (e.target.id === "credits") e.target.hidden = true; };

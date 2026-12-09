@@ -8,9 +8,8 @@
 <link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap">
-<script>try{var t=localStorage.getItem("evade.theme");document.documentElement.dataset.theme=["white","forest","ocean","sunrise","violet"].indexOf(t)>-1?t:"black";var b=localStorage.getItem("evade.bg");if(b)document.documentElement.style.setProperty("--bgimg","url("+JSON.stringify(b)+")")}catch(e){}</script>
 <script>try{var p=+localStorage.getItem("evade.pass");if(!(p&&Date.now()-p<216e5))document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>
-<link rel="stylesheet" href="/index.css?v=8">
+<link rel="stylesheet" href="/index.css?v=9">
 <script src="/bootstrap-init.js"></script>
 </head>
 <body data-view="home">
@@ -27,28 +26,55 @@
 </nav>
 <button id="tog" aria-label="Hide or show the sidebar">&#8249;</button>
 <main>
-  <section id="v-home" class="view center">
-    <h1 class="title jump">Evade</h1>
-    <form id="homeSearch" class="search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="q" placeholder="search or enter a url" autocomplete="off"><button aria-label="Go">&rarr;</button></form>
-    <div class="chips"><button data-view="games" data-i="games"><svg></svg>games</button><button data-view="apps" data-i="apps"><svg></svg>apps</button><button data-open="https://open.spotify.com/" data-i="music"><svg></svg>music</button><button data-view="ai" data-i="ai"><svg></svg>ai</button><button data-view="settings" data-i="settings"><svg></svg>settings</button></div>
+  <section id="v-home" class="view">
+    <canvas class="dots"></canvas>
+    <h1 class="title jump hero">evade</h1>
+    <div class="lower">
+      <form id="homeSearch" class="search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="q" placeholder="search or enter a url" autocomplete="off"><button aria-label="Go">&rarr;</button></form>
+      <div class="chips"><button data-view="games" data-i="games"><svg></svg>games</button><button data-view="apps" data-i="apps"><svg></svg>apps</button><button data-open="https://open.spotify.com/" data-i="music"><svg></svg>music</button><button data-view="ai" data-i="ai"><svg></svg>ai</button><button data-view="settings" data-i="settings"><svg></svg>settings</button></div>
+    </div>
     <button id="creditsBtn" class="creditsBtn"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3 5 6.3 5c2 0 3.300 1 4.200 2.400h3C14.400 6 15.700 5 17.700 5 21 5 23 8.300 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg>credits</button>
     <div id="credits" hidden><div class="cbox"><h3>credits</h3><p>Built by <b>St1n</b></p><p>Ai built by <b>St1n</b></p><p>The site was made by <b>SS3E</b></p><p>Engine: Scramjet by Mercury Workshop (AGPL-3.0)</p><button id="cclose">close</button></div></div>
   </section>
 
   <section id="v-browser" class="view">
-    <div id="tabs"><span id="tabList"></span><button id="newTab" aria-label="New tab">+</button></div>
-    <form id="bar">
-      <button type="button" id="back">&#8249;</button><button type="button" id="fwd">&#8250;</button><button type="button" id="reload">&#8635;</button>
-      <input id="addr" placeholder="enter url" autocomplete="off">
-      <button type="button" id="fs" title="Fullscreen">&#9974;</button><button type="button" id="homeBtn" title="Home">&#8962;</button>
-    </form>
-    <div id="stage"><div id="empty"><h2 class="jump spaced">Evade</h2><form id="emptySearch" class="search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="eq" placeholder="search or enter a url" autocomplete="off"><button type="button" class="eng" id="engBtn"><span id="engLabel">ddg</span> &#9662;</button><div id="engMenu" hidden></div></form><div id="quick"></div><p id="emptyMsg"></p></div>
+    <header id="btop">
+      <div id="tabs"><span id="tabList"></span><button id="newTab" aria-label="New tab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <form id="bar">
+        <button type="button" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" id="fwd" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" id="reload" aria-label="Reload"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button>
+        <input id="addr" placeholder="enter url" autocomplete="off">
+        <button type="button" id="fs" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        <button type="button" id="homeBtn" title="Home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg></button>
+      </form>
+    </header>
+    <div id="stage">
+      <div id="empty">
+        <canvas class="dots"></canvas>
+        <h2 class="title jump hero">evade</h2>
+        <div class="lower">
+          <form id="emptySearch" class="search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="eq" placeholder="search or enter a url" autocomplete="off"><button type="button" class="eng" id="engBtn" aria-label="Search engine"></button><div id="engMenu" hidden></div></form>
+          <div id="quick"></div>
+          <p id="emptyMsg"></p>
+        </div>
+      </div>
       <div id="loadCard" hidden><div class="lcard"><div class="spin"></div><b>EVADE</b><ul><li id="ls1" class="act">Registering service worker</li><li id="ls2">Loading browse engine</li><li id="ls3">Opening transport</li></ul><div class="bar"><i id="lbar"></i></div></div></div></div>
     <button id="exitFull">&times; Show browser bar</button>
   </section>
 
-  <section id="v-games" class="view pagebox"><h1 class="title jump sm">Evade</h1><p class="sub">games</p><div class="seg"><button class="on" data-g="gameGrid">games</button><button data-g="siteGrid">websites</button></div><input class="find" placeholder="search games"><p class="count"></p><div class="grid sm" id="gameGrid"></div><div class="grid" id="siteGrid" hidden></div></section>
-  <section id="v-apps" class="view pagebox"><h1 class="title jump sm">Evade</h1><p class="sub">apps</p><input class="find" placeholder="search apps"><p class="count"></p><div class="grid" id="appGrid"></div></section>
+  <section id="v-games" class="view pagebox">
+    <h1 class="title jump sm">evade</h1><p class="sub">games</p>
+    <div class="toolbar"><div class="gtabs" id="gtabs"></div><label class="gsearch"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="gfind" class="find" placeholder="search..." autocomplete="off"></label></div>
+    <p class="count" id="gcount"></p>
+    <div class="ggrid" id="gameGrid"></div>
+  </section>
+  <section id="v-apps" class="view pagebox">
+    <h1 class="title jump sm">evade</h1><p class="sub">apps</p>
+    <div class="toolbar"><label class="gsearch"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="afind" class="find" placeholder="search..." autocomplete="off"></label></div>
+    <p class="count" id="acount"></p>
+    <div class="ggrid" id="appGrid"></div>
+  </section>
 
   <section id="v-ai" class="view ai">
     <aside>
@@ -71,7 +97,6 @@
       <nav id="snav"><h3>settings</h3>
         <button data-s="cloak" class="on"><svg viewBox="0 0 24 24"><path d="M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>cloak</button>
         <button data-s="panic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>panic</button>
-        <button data-s="theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18"/></svg>themes</button>
         <button data-s="browser"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>browser</button>
       </nav>
       <div class="setmain">
@@ -86,13 +111,12 @@
           <div class="card spread"><div><b>panic key</b><p class="hint">press capture, then your combo.</p></div><div class="row"><code id="pkShow">not set</code><button id="pkCap">capture</button><button id="pkClr">clear</button></div></div>
           <div class="card"><b>panic url</b><p class="hint">where the panic key sends you</p><div class="row"><input id="purl" placeholder="https://classroom.google.com/"><button id="pgo">go now</button></div></div>
           <div class="card spread"><div><b>close protection</b><p class="hint">warn before reloading or closing the tab</p></div><label class="sw"><input type="checkbox" id="guard"><i></i></label></div></div>
-        <div class="ss" id="s-theme" hidden><h2>themes</h2><div class="card"><div class="themes" id="themeGrid"></div></div><div class="card"><b>custom background</b><p class="hint">paste an image url to use as the background.</p><div class="row"><input id="bgUrl" placeholder="https://..."><button id="bgSave">save</button><button id="bgClear">clear</button></div></div></div>
-        <div class="ss" id="s-browser" hidden><h2>browser</h2><div class="card"><b>search engine</b><p class="hint">used when you type a search</p><select id="engine"><option value="ddg">duckduckgo</option><option value="google">google</option><option value="bing">bing</option><option value="brave">brave</option><option value="yahoo">yahoo</option><option value="startpage">startpage</option><option value="ecosia">ecosia</option><option value="qwant">qwant</option><option value="yandex">yandex</option></select></div></div>
+        <div class="ss" id="s-browser" hidden><h2>browser</h2><div class="card"><b>search engine</b><p class="hint">used when you type a search</p><select id="engine"><option value="ddg">duckduckgo</option><option value="google">google</option><option value="brave">brave</option><option value="bing">bing</option></select></div></div>
       </div>
     </div>
   </section>
 </main>
-<div id="player"><iframe id="pf" title="Site" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><button id="pclose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<script type="module" src="/index.js?v=8"></script>
+<div id="player"><iframe id="gf" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-write" allowfullscreen></iframe><p id="gmsg" hidden></p><iframe id="pf" title="Site" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><button id="pclose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<script type="module" src="/index.js?v=9"></script>
 </body>
 </html>

@@ -1,4 +1,5 @@
 import http from "node:http";
+import { Readable } from "node:stream";
 import express from "express";
 import { bootstrap } from "@mercuryworkshop/proxy-bootstrap";
 
@@ -37,6 +38,59 @@ app.post("/api/ai", express.json({ limit: "50kb" }), async (req, res) => {
 	} catch (e) {
 		res.status(502).json({ error: "failed" });
 	}
+});
+
+
+// gn-math games: the server relays the catalog, game files and covers so they still load when a school blocks the CDN.
+const GN = {
+	zones: [
+		"https://cdn.jsdelivr.net/gh/freebuisness/assets@main/zones.json",
+		"https://cdn.jsdelivr.net/gh/gn-math/assets@main/zones.json",
+		"https://raw.githubusercontent.com/gn-math/assets/main/zones.json",
+	],
+	html: ["https://cdn.jsdelivr.net/gh/freebuisness/html@main/", "https://cdn.jsdelivr.net/gh/gn-math/html@main/"],
+	covers: ["https://cdn.jsdelivr.net/gh/freebuisness/covers@main/", "https://cdn.jsdelivr.net/gh/gn-math/covers@main/"],
+};
+async function firstOk(urls, ms = 20000) {
+	for (const u of urls) {
+		try {
+			const r = await fetch(u, { signal: AbortSignal.timeout(ms), redirect: "follow" });
+			if (r.ok) return r;
+		} catch (e) {}
+	}
+	return null;
+}
+let zonesCache = { t: 0, body: "" };
+app.get("/gn/zones.json", async (req, res) => {
+	if (zonesCache.body && Date.now() - zonesCache.t < 30 * 60 * 1000) return res.type("json").set("Cache-Control", "public, max-age=600").send(zonesCache.body);
+	for (const u of GN.zones) {
+		try {
+			const r = await fetch(u, { signal: AbortSignal.timeout(20000) });
+			if (!r.ok) continue;
+			const text = await r.text();
+			if (!Array.isArray(JSON.parse(text))) continue;
+			zonesCache = { t: Date.now(), body: text };
+			return res.type("json").set("Cache-Control", "public, max-age=600").send(text);
+		} catch (e) {}
+	}
+	if (zonesCache.body) return res.type("json").send(zonesCache.body);
+	res.status(502).json({ error: "catalog unavailable" });
+});
+app.get("/gn/html/*", async (req, res) => {
+	const f = req.params[0] || "";
+	if (!/^[\w.\-\/]{1,160}\.html$/.test(f) || f.includes("..")) return res.status(400).end();
+	const r = await firstOk(GN.html.map((b) => b + f), 30000);
+	if (!r) return res.status(502).end();
+	res.set({ "content-type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=86400" });
+	Readable.fromWeb(r.body).pipe(res);
+});
+app.get("/gn/cover/:f", async (req, res) => {
+	const f = req.params.f;
+	if (!/^[\w.\-]{1,80}\.(png|jpe?g|gif|webp)$/i.test(f)) return res.status(400).end();
+	const r = await firstOk(GN.covers.map((b) => b + f), 15000);
+	if (!r) return res.status(404).end();
+	res.set({ "content-type": r.headers.get("content-type") || "image/png", "Cache-Control": "public, max-age=604800" });
+	Readable.fromWeb(r.body).pipe(res);
 });
 
 app.use(express.static("public"));
