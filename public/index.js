@@ -1,7 +1,7 @@
 /* Evade frontend on Scramjet. Edit APPS for the apps page; add lowercase titles to HIDE to hide gn-math games. */
 /* gn-math games load from the catalog at runtime. Titles listed here are hidden from the grid. */
 const HIDE = [];
-const APPS = [["YouTube","https://www.youtube.com/","#e11"],["Spotify","https://open.spotify.com/","#1db954"],["SoundCloud","https://soundcloud.com/","#f50"],["Twitch","https://www.twitch.tv/","#7b3fe4"],["Netflix","https://www.netflix.com/","#b00"],["TikTok","https://www.tiktok.com/","#111"],["Discord","https://discord.com/app","#5865f2"],["Reddit","https://www.reddit.com/","#ff4500"],["X","https://x.com/","#222"],["Instagram","https://www.instagram.com/","#c13584"],["Pinterest","https://www.pinterest.com/","#c8232c"],["GitHub","https://github.com/","#333"],["Tubi","https://tubitv.com/","#6a1bd7"],["Pluto TV","https://pluto.tv/","#c9a800"],["GeForce Now","https://play.geforcenow.com/","#4c8b00"],["Wikipedia","https://www.wikipedia.org/","#555"],["Google","https://www.google.com/","#4285f4"],["Internet Archive","https://archive.org/","#2a6"],["Gauth","https://www.gauthmath.com/","#e22"],["Canva","https://www.canva.com/","#7d2ae8"],["Khan Academy","https://www.khanacademy.org/","#14bf96"],["Quizlet","https://quizlet.com/","#4255ff"],["Desmos","https://www.desmos.com/calculator","#2a8a3a"],["Google Translate","https://translate.google.com/","#4285f4"]];
+const APPS = [["YouTube","https://www.youtube.com/","#e11"],["Spotify","https://open.spotify.com/","#1db954"],["SoundCloud","https://soundcloud.com/","#f50"],["Twitch","https://www.twitch.tv/","#7b3fe4"],["Netflix","https://www.netflix.com/","#b00"],["TikTok","https://www.tiktok.com/","#111"],["Discord","https://discord.com/app","#5865f2"],["Reddit","https://www.reddit.com/","#ff4500"],["X","https://x.com/","#222"],["Instagram","https://www.instagram.com/","#c13584"],["Pinterest","https://www.pinterest.com/","#c8232c"],["GitHub","https://github.com/","#333"],["Tubi","https://tubitv.com/","#6a1bd7"],["Pluto TV","https://pluto.tv/","#c9a800"],["GeForce Now","https://play.geforcenow.com/","#4c8b00"],["Wikipedia","https://www.wikipedia.org/","#555"],["Google","https://www.google.com/","#4285f4"],["Internet Archive","https://archive.org/","#2a6"],["Gauth","https://www.gauthmath.com/","#e22"]];
 const ENGINES = {ddg:"https://duckduckgo.com/?q=",google:"https://www.google.com/search?q=",brave:"https://search.brave.com/search?q=",bing:"https://www.bing.com/search?q="};
 const ENGCOLOR = {ddg:"#de5833",google:"#4285f4",brave:"#fb542b",bing:"#0c8484"};
 const ENGSITE = {ddg:["duckduckgo","duckduckgo.com"],google:["google","google.com"],brave:["brave","search.brave.com"],bing:["bing","bing.com"]};
@@ -10,12 +10,34 @@ const ICONS = {home:"M3 10l9-7 9 7v10H3z",games:"M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const st = (k, v) => { try { if (v === undefined) return localStorage.getItem("evade." + k); localStorage.setItem("evade." + k, v); } catch (e) {} return null; };
 const toUrl = (q) => { q = q.trim(); if (/^https?:\/\//i.test(q)) return q; if (!/\s/.test(q) && q.indexOf(".") > 0 && !/\.$/.test(q)) return "https://" + q; return (ENGINES[st("engine")] || ENGINES.ddg) + encodeURIComponent(q); };
-const setView = (v) => { document.body.dataset.view = v; document.body.classList.remove("play", "gm"); stopZone(); if (v === "browser" && !ctl) showCard(); if (v === "games") loadZones(); };
+const setView = (v) => { const ch = document.body.dataset.view !== v; document.body.dataset.view = v; document.body.classList.remove("play", "gm"); stopZone(); if (ch) { vtok++; vl.hidden = true; } if (v === "browser" && !ctl) showCard(); if (v === "games") loadZones(); if (ch && v !== "browser") viewLoad(v); };
 const splash = $("#splash"), fill = $("#barFill"), smsg = $("#splMsg"); let finished = false;
 const rider = $("#rider");
 const prog = (p, t) => { const x = "calc(15px + " + (p / 100) + " * (100% - 30px))"; fill.style.width = x; rider.style.left = x; if (t) smsg.textContent = t; };
 const fin = () => { if (finished) return; finished = true; prog(100, "done!"); setTimeout(() => { splash.classList.add("out"); setTimeout(() => splash.remove(), 500); }, 450); };
 prog(25, "loading..."); setTimeout(fin, 7000);
+
+/* backgrounds: home and everything else, each can be a saved image link */
+const BG = { h: { key: "bgh", v: "--bg-home", def: "/bg-home.jpg" }, t: { key: "bgt", v: "--bg-tabs", def: "/bg-space.jpg" } }, bgImg = {};
+const cssUrl = (u) => "url(" + JSON.stringify(u) + ")";
+function applyBg(k, u) { const o = BG[k], im = new Image(); document.documentElement.style.setProperty(o.v, cssUrl(u || o.def)); im.onerror = () => document.documentElement.style.removeProperty(o.v); im.src = u || o.def; bgImg[k] = im; }
+applyBg("h", st("bgh")); applyBg("t", st("bgt"));
+
+/* loading screen when you click a tab and something still has to load */
+const vl = $("#vload"), vfill = $("#vfill"), vrider = $("#vrider"), vmsg = $("#vmsg"); let vtok = 0;
+const vprog = (p, t) => { const x = "calc(15px + " + (p / 100) + " * (100% - 30px))"; vfill.style.width = x; vrider.style.left = x; if (t) vmsg.textContent = t; };
+function viewLoad(v) {
+  const k = ++vtok, sec = $("#v-" + v), pend = [];
+  if (sec) sec.querySelectorAll("img").forEach((im) => { if (im.complete) return; const r = im.getBoundingClientRect(); if (r.width && r.top < innerHeight && r.bottom > 0) pend.push(im); });
+  const b = bgImg[v === "home" ? "h" : "t"]; if (b && !b.complete) pend.push(b);
+  if (v === "games" && gnState !== "ok") pend.push(zonesWait);
+  if (!pend.length) { vl.hidden = true; return; }
+  let n = 0, ended = false; vl.hidden = false; vl.style.opacity = 1; vprog(10, "loading...");
+  const end = () => { if (ended || k !== vtok) return; ended = true; vprog(100, "done!"); setTimeout(() => { if (k !== vtok) return; vl.style.opacity = 0; setTimeout(() => { if (k === vtok) vl.hidden = true; }, 260); }, 350); };
+  const step = () => { if (k !== vtok || ended) return; n++; vprog(10 + 90 * n / pend.length); if (n >= pend.length) end(); };
+  pend.forEach((it) => { if (it.then) it.then(step, step); else { it.addEventListener("load", step, { once: true }); it.addEventListener("error", step, { once: true }); } });
+  setTimeout(end, 4000);
+}
 
 /* icons, jumping letters, sidebar toggle */
 $$("[data-i]").forEach((b) => { b.firstChild.innerHTML = '<path d="' + ICONS[b.dataset.i] + '"/>'; b.firstChild.setAttribute("viewBox", "0 0 24 24"); });
@@ -66,6 +88,7 @@ function bindFind(input, grid, countEl) {
 
 /* games: tabs row like the reference, one tab per source */
 const COVERS = "https://cdn.jsdelivr.net/gh/freebuisness/covers@main/";
+let zonesDone; const zonesWait = new Promise((r) => { zonesDone = r; });
 let zones = [], gnState = "idle";
 const SOURCES = [{ id: "gn-math", icon: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" }];
 SOURCES.forEach((src, i) => { const b = document.createElement("button"); b.className = "gtab" + (i === 0 ? " on" : ""); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + src.icon + '"/></svg><span></span>'; b.lastChild.textContent = src.id; $("#gtabs").appendChild(b); });
@@ -78,7 +101,7 @@ function paintGames() {
     const f = coverFile(z); if (f) { const i = new Image(); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.src = COVERS + f; let tried = 0; i.onerror = () => { if (!tried++) i.src = "/gn/cover/" + f.split("/").pop(); else i.remove(); }; d.appendChild(i); }
     frag.appendChild(b);
   });
-  g.appendChild(frag); bindFind($("#gfind"), g, $("#gcount"));
+  g.appendChild(frag); bindFind($("#gfind"), g, $("#gcount")); zonesDone();
 }
 async function loadZones() {
   if (gnState === "loading" || gnState === "ok") return; gnState = "loading"; $("#gcount").textContent = "loading games...";
@@ -88,7 +111,7 @@ async function loadZones() {
       zones = j.filter((z) => z && z.id >= 0 && z.name && z.url && HIDE.indexOf(String(z.name).toLowerCase()) < 0);
       gnState = "ok"; paintGames(); return; } catch (e) {}
   }
-  gnState = "idle"; $("#gcount").innerHTML = 'could not load games. <a href="#" id="gretry">try again</a>';
+  gnState = "idle"; zonesDone(); $("#gcount").innerHTML = 'could not load games. <a href="#" id="gretry">try again</a>';
   $("#gretry").onclick = (e) => { e.preventDefault(); loadZones(); };
 }
 prog(60, "building...");
@@ -155,7 +178,6 @@ function play(url, view, game) {
   if (!ctl) return alert("The proxy is still starting. Try again in a moment.");
   if (!pfr) { pfr = ctl.createFrame($("#pf"), { plugins: [new $scramjetUtils.HttpCachePlugin(), new $scramjetUtils.CatchEscapedLinksPlugin((u) => new URL("/?goto=" + encodeURIComponent(u.href), location.origin))] }); $("#pf").addEventListener("load", () => isolate(0)); }
   stopZone(); document.body.classList.remove("gm"); gameMode = !!game; document.body.classList.add("play"); pfr.go(url);
-  if (game && document.fullscreenEnabled && !document.fullscreenElement) $("#player").requestFullscreen().catch(() => {});
   isolate(0);
 }
 /* gn-math games: fetch the game's html and write it into its own frame, same as gn-math does */
@@ -167,7 +189,6 @@ async function playZone(z) {
   const k = ++zTok, f = $("#gf"), m = $("#gmsg");
   document.body.classList.add("play", "gm"); gameMode = false; f.src = "about:blank";
   m.hidden = false; m.textContent = "loading " + z.name.toLowerCase() + "...";
-  if (document.fullscreenEnabled && !document.fullscreenElement) $("#player").requestFullscreen().catch(() => {});
   let html = "";
   for (const u of ["/gn/html/" + file, "https://cdn.jsdelivr.net/gh/freebuisness/html@main/" + file, "https://cdn.jsdelivr.net/gh/gn-math/html@main/" + file]) {
     try { const r = await fetch(u); if (r.ok) { html = await r.text(); if (html) break; } } catch (e) {}
@@ -267,25 +288,51 @@ $("#guard").checked = st("guard") === "1";
 $("#guard").onchange = (e) => st("guard", e.target.checked ? "1" : "0");
 addEventListener("beforeunload", (e) => { if (st("guard") === "1") { e.preventDefault(); e.returnValue = ""; } });
 
-/* captcha gate */
-const CAPCH = "ABCDEFGHJKMNPQRSTUVWXYZ"; let capCode = "";
+/* theme: save or reset a background image link */
+[["h", "#bgh", "#bghSave", "#bghReset", "#bghMsg"], ["t", "#bgt", "#bgtSave", "#bgtReset", "#bgtMsg"]].forEach(([k, inp, sv, rs, msg]) => {
+  $(inp).value = st(BG[k].key) || ""; const say = (t) => { $(msg).textContent = t; };
+  $(sv).onclick = () => {
+    const u = $(inp).value.trim(); if (!/^(https?:\/\/|\/)/i.test(u)) return say("paste a full image link that starts with https://");
+    say("checking the image..."); const im = new Image();
+    im.onload = () => { st(BG[k].key, u); applyBg(k, u); say("saved"); };
+    im.onerror = () => say("that link would not load as an image. try another one."); im.src = u;
+  };
+  $(rs).onclick = () => { $(inp).value = ""; st(BG[k].key, ""); document.documentElement.style.removeProperty(BG[k].v); applyBg(k, ""); say("back to the default"); };
+});
+
+/* captcha gate: 8 letters, warped and noisy */
+const CAPCH = "ABCDEFGHJKMNPQRSTUVWXYZ", CAPN = 8; let capCode = "";
 function newCap() {
-  const r = new Uint32Array(6); crypto.getRandomValues(r); capCode = [...r].map((v) => CAPCH[v % CAPCH.length]).join("");
+  const r = new Uint32Array(CAPN); crypto.getRandomValues(r); capCode = [...r].map((v) => CAPCH[v % CAPCH.length]).join("");
   const c = $("#cap"), x = c.getContext("2d"), W = c.width, H = c.height, rnd = (a, b) => a + Math.random() * (b - a);
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#161616"); g.addColorStop(1, "#050505"); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 110; i++) { x.fillStyle = "rgba(255,255,255," + rnd(0.05, 0.25) + ")"; x.fillRect(rnd(0, W), rnd(0, H), 2, 2); }
-  for (let i = 0; i < 6; i++) { x.strokeStyle = "rgba(255,255,255," + rnd(0.12, 0.35) + ")"; x.lineWidth = rnd(1, 2); x.beginPath(); x.moveTo(rnd(0, W), rnd(0, H)); x.bezierCurveTo(rnd(0, W), rnd(0, H), rnd(0, W), rnd(0, H), rnd(0, W), rnd(0, H)); x.stroke(); }
-  [...capCode].forEach((ch, i) => { x.save(); x.translate(26 + i * 44 + rnd(-4, 4), H / 2 + rnd(-8, 8)); x.rotate(rnd(-0.45, 0.45)); x.font = "700 " + Math.round(rnd(40, 52)) + 'px Lexend, "Segoe UI", sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText(ch, 0, 0); x.restore(); });
-  for (let i = 0; i < 3; i++) { x.strokeStyle = "rgba(255,255,255,.5)"; x.lineWidth = 1.5; x.beginPath(); x.moveTo(rnd(0, 40), rnd(10, H - 10)); x.lineTo(rnd(W - 40, W), rnd(10, H - 10)); x.stroke(); }
+  const off = document.createElement("canvas"); off.width = W; off.height = H; const o = off.getContext("2d"), cell = (W - 70) / CAPN;
+  [...capCode].forEach((ch, i) => {
+    o.save(); o.translate(35 + cell * (i + 0.5) + rnd(-6, 6), H / 2 + rnd(-14, 14)); o.rotate(rnd(-0.38, 0.38)); o.transform(1, 0, rnd(-0.25, 0.25), 1, 0, 0);
+    const fs = Math.round(rnd(70, 88)); o.font = (Math.random() < 0.5 ? 700 : 800) + " " + fs + 'px Lexend, "Segoe UI", sans-serif'; o.textAlign = "center"; o.textBaseline = "middle";
+    const g = o.createLinearGradient(0, -fs / 2, 0, fs / 2); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#9ea5b4");
+    o.shadowColor = "rgba(255,255,255,.35)"; o.shadowBlur = 16; o.lineWidth = 5; o.strokeStyle = "rgba(0,0,0,.6)"; o.strokeText(ch, 0, 0); o.shadowBlur = 0; o.fillStyle = g; o.fillText(ch, 0, 0); o.restore();
+  });
+  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#15161c"); bg.addColorStop(1, "#050507"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  const rg = x.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W / 2); rg.addColorStop(0, "rgba(255,255,255,.11)"); rg.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 300; i++) { x.fillStyle = "rgba(255,255,255," + rnd(0.04, 0.3) + ")"; const s2 = rnd(1, 2.6); x.fillRect(rnd(0, W), rnd(0, H), s2, s2); }
+  const amp = rnd(5, 8), ph = rnd(0, 6.28), len = rnd(55, 85);
+  for (let px = 0; px < W; px += 2) x.drawImage(off, px, 0, 2, H, px, Math.sin(px / len + ph) * amp, 2, H);
+  for (let i = 0; i < 5; i++) { x.strokeStyle = "rgba(255,255,255," + rnd(0.18, 0.42) + ")"; x.lineWidth = rnd(1, 2.4); x.beginPath(); x.moveTo(rnd(0, 40), rnd(10, H - 10)); x.bezierCurveTo(rnd(W * 0.2, W * 0.5), rnd(0, H), rnd(W * 0.5, W * 0.8), rnd(0, H), rnd(W - 40, W), rnd(10, H - 10)); x.stroke(); }
+  for (let i = 0; i < 3; i++) { x.strokeStyle = "rgba(0,0,0,.55)"; x.lineWidth = rnd(1.5, 2.5); x.beginPath(); x.moveTo(rnd(0, W), 0); x.lineTo(rnd(0, W), H); x.stroke(); }
 }
-const fresh = () => { $("#gin").value = ""; newCap(); };
-(document.fonts && document.fonts.load ? document.fonts.load("700 40px Lexend") : Promise.resolve()).catch(() => {}).then(newCap);
-$("#gnew").onclick = () => { $("#gerr").textContent = ""; fresh(); };
+const gin = $("#gin"), slots = [...$$("#slots i")];
+const paintSlots = () => { const v = gin.value; slots.forEach((s2, k) => { s2.textContent = v[k] || ""; s2.classList.toggle("f", !!v[k]); s2.classList.toggle("on", document.activeElement === gin && k === Math.min(v.length, CAPN - 1)); }); };
+gin.addEventListener("input", () => { gin.value = gin.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, CAPN); paintSlots(); });
+gin.addEventListener("focus", paintSlots); gin.addEventListener("blur", paintSlots);
+const fresh = () => { gin.value = ""; paintSlots(); newCap(); };
+(document.fonts && document.fonts.load ? document.fonts.load("800 60px Lexend") : Promise.resolve()).catch(() => {}).then(() => { newCap(); paintSlots(); });
+$("#gnew").onclick = () => { $("#gerr").textContent = ""; fresh(); gin.focus(); };
 $("#gform").onsubmit = (e) => {
-  e.preventDefault();
-  if ($("#gin").value.trim().toUpperCase() === capCode) { try { localStorage.setItem("evade.pass", String(Date.now())); } catch (x) {} document.documentElement.classList.remove("gated"); return; }
-  $("#gerr").textContent = "that did not match, try again"; const card = $(".gcard"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); fresh();
+  e.preventDefault(); const card = $(".gcard");
+  if (gin.value === capCode) { try { localStorage.setItem("evade.pass", String(Date.now())); } catch (x) {} card.classList.add("ok"); setTimeout(() => { document.documentElement.classList.remove("gated"); card.classList.remove("ok"); }, 280); return; }
+  $("#gerr").textContent = gin.value.length < CAPN ? "type all " + CAPN + " letters" : "that did not match, try again"; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); if (gin.value.length === CAPN) fresh();
 };
+if (document.documentElement.classList.contains("gated")) setTimeout(() => gin.focus(), 350);
 
 /* start the proxy */
 prog(75, "starting...");

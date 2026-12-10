@@ -9,11 +9,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap">
 <script>try{var p=+localStorage.getItem("evade.pass");if(!(p&&Date.now()-p<216e5))document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>
-<link rel="stylesheet" href="/index.css?v=9">
+<script>try{var r=document.documentElement.style,bh=localStorage.getItem("evade.bgh"),bt=localStorage.getItem("evade.bgt");if(bh)r.setProperty("--bg-home","url("+JSON.stringify(bh)+")");if(bt)r.setProperty("--bg-tabs","url("+JSON.stringify(bt)+")")}catch(e){}</script>
+<link rel="stylesheet" href="/index.css?v=10">
 <script src="/bootstrap-init.js"></script>
 </head>
 <body data-view="home">
-<div id="gate"><div class="gcard"><img class="glogo" src="/logo.png" alt="Evade"><h2 class="wm">Evade</h2><p>type the 6 letters to continue</p><canvas id="cap" width="300" height="96"></canvas><form id="gform"><input id="gin" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="enter letters"><button>continue</button></form><button type="button" id="gnew" class="link">new letters</button><p id="gerr"></p></div></div>
+<div id="gate"><div class="gcard">
+  <img class="glogo" src="/logo.png" alt="Evade"><h2 class="wm">evade</h2>
+  <p class="gsub">type the 8 letters you see to continue</p>
+  <div class="capwrap"><canvas id="cap" width="640" height="190"></canvas><button type="button" id="gnew" class="gnew" aria-label="New letters" title="New letters"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button></div>
+  <form id="gform" autocomplete="off">
+    <div class="slots" id="slots"><input id="gin" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type the 8 letters"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="gbtn">verify</button>
+  </form>
+  <p id="gerr"></p>
+</div></div>
+<div id="vload" hidden><div class="vl"><img class="slogo" src="/logo.png" alt=""><div class="bar"><i id="vfill"></i><img id="vrider" src="/favicon.png" alt=""></div><p id="vmsg">loading...</p></div></div>
 <div id="splash"><div class="spl"><img class="slogo" src="/logo.png" alt="Evade"><div class="bar"><i id="barFill"></i><img id="rider" src="/favicon.png" alt=""></div><p id="splMsg">loading...</p></div></div>
 <nav id="side">
   <button class="item" data-view="home" data-i="home"><svg></svg><span>Home</span></button>
@@ -33,7 +44,7 @@
       <form id="homeSearch" class="search"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="q" placeholder="search or enter a url" autocomplete="off"><button aria-label="Go">&rarr;</button></form>
       <div class="chips"><button data-view="games" data-i="games"><svg></svg>games</button><button data-view="apps" data-i="apps"><svg></svg>apps</button><button data-open="https://open.spotify.com/" data-i="music"><svg></svg>music</button><button data-view="ai" data-i="ai"><svg></svg>ai</button><button data-view="settings" data-i="settings"><svg></svg>settings</button></div>
     </div>
-    <button id="creditsBtn" class="creditsBtn"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3 5 6.3 5c2 0 3.300 1 4.200 2.400h3C14.400 6 15.700 5 17.700 5 21 5 23 8.300 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg>credits</button>
+    <div class="corner"><button id="creditsBtn" class="creditsBtn"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.5-9.2C1 8.3 3 5 6.3 5c2 0 3.300 1 4.200 2.400h3C14.400 6 15.700 5 17.700 5 21 5 23 8.300 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg>credits</button><a class="creditsBtn" id="contactBtn" href="mailto:contact.evade@protonmail.com" title="contact.evade@protonmail.com"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>contact</a></div>
     <div id="credits" hidden><div class="cbox"><h3>credits</h3><p>Built by <b>St1n</b></p><p>Ai built by <b>St1n</b></p><p>The site was made by <b>SS3E</b></p><p>Engine: Scramjet by Mercury Workshop (AGPL-3.0)</p><button id="cclose">close</button></div></div>
   </section>
 
@@ -97,6 +108,7 @@
       <nav id="snav"><h3>settings</h3>
         <button data-s="cloak" class="on"><svg viewBox="0 0 24 24"><path d="M3 12s4-7 9-7 9 7 9 7-4 7-9 7-9-7-9-7zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>cloak</button>
         <button data-s="panic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>panic</button>
+        <button data-s="theme"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M12 8h4M12 13h5"/></svg>theme</button>
         <button data-s="browser"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>browser</button>
       </nav>
       <div class="setmain">
@@ -111,12 +123,17 @@
           <div class="card spread"><div><b>panic key</b><p class="hint">press capture, then your combo.</p></div><div class="row"><code id="pkShow">not set</code><button id="pkCap">capture</button><button id="pkClr">clear</button></div></div>
           <div class="card"><b>panic url</b><p class="hint">where the panic key sends you</p><div class="row"><input id="purl" placeholder="https://classroom.google.com/"><button id="pgo">go now</button></div></div>
           <div class="card spread"><div><b>close protection</b><p class="hint">warn before reloading or closing the tab</p></div><label class="sw"><input type="checkbox" id="guard"><i></i></label></div></div>
+        <div class="ss" id="s-theme" hidden><h2>theme</h2>
+          <div class="card"><b>home background</b><p class="hint">paste an image link to use on the home page.</p><div class="bgprev" id="prevHome"></div>
+            <div class="row"><input id="bgh" placeholder="https://example.com/image.jpg" autocomplete="off"><button id="bghSave">save</button><button id="bghReset">reset</button></div><p class="hint" id="bghMsg"></p></div>
+          <div class="card"><b>browser and all other tabs</b><p class="hint">paste an image link to use on the browser, games, apps, ai and settings.</p><div class="bgprev" id="prevTabs"></div>
+            <div class="row"><input id="bgt" placeholder="https://example.com/image.jpg" autocomplete="off"><button id="bgtSave">save</button><button id="bgtReset">reset</button></div><p class="hint" id="bgtMsg"></p></div></div>
         <div class="ss" id="s-browser" hidden><h2>browser</h2><div class="card"><b>search engine</b><p class="hint">used when you type a search</p><select id="engine"><option value="ddg">duckduckgo</option><option value="google">google</option><option value="brave">brave</option><option value="bing">bing</option></select></div></div>
       </div>
     </div>
   </section>
 </main>
 <div id="player"><iframe id="gf" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-write" allowfullscreen></iframe><p id="gmsg" hidden></p><iframe id="pf" title="Site" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><button id="pclose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<script type="module" src="/index.js?v=9"></script>
+<script type="module" src="/index.js?v=10"></script>
 </body>
 </html>
