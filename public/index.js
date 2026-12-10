@@ -1,7 +1,9 @@
 /* Evade frontend on Scramjet. Edit APPS for the apps page; add lowercase titles to HIDE to hide gn-math games. */
 /* gn-math games load from the catalog at runtime. Titles listed here are hidden from the grid. */
 const HIDE = [];
-const APPS = [["YouTube","https://www.youtube.com/","#e11"],["Spotify","https://open.spotify.com/","#1db954"],["SoundCloud","https://soundcloud.com/","#f50"],["Twitch","https://www.twitch.tv/","#7b3fe4"],["Netflix","https://www.netflix.com/","#b00"],["TikTok","https://www.tiktok.com/","#111"],["Discord","https://discord.com/app","#5865f2"],["Reddit","https://www.reddit.com/","#ff4500"],["X","https://x.com/","#222"],["Instagram","https://www.instagram.com/","#c13584"],["Pinterest","https://www.pinterest.com/","#c8232c"],["GitHub","https://github.com/","#333"],["Tubi","https://tubitv.com/","#6a1bd7"],["Pluto TV","https://pluto.tv/","#c9a800"],["GeForce Now","https://play.geforcenow.com/","#4c8b00"],["Wikipedia","https://www.wikipedia.org/","#555"],["Google","https://www.google.com/","#4285f4"],["Internet Archive","https://archive.org/","#2a6"],["Gauth","https://www.gauthmath.com/","#e22"]];
+/* cloud tab on the apps page: [name, url, color]. Add or remove cloud gaming sites here. */
+const CLOUD = [["GeForce NOW","https://play.geforcenow.com/","#76b900"],["Xbox Cloud Gaming","https://www.xbox.com/play","#107c10"],["Boosteroid","https://cloud.boosteroid.com/","#0d6efd"],["Amazon Luna","https://luna.amazon.com/","#7d3cff"],["now.gg","https://now.gg/","#1e90ff"],["Antstream Arcade","https://www.antstream.com/","#e8318a"],["Blacknut","https://www.blacknut.com/","#ff5a36"],["Loudplay","https://loudplay.io/","#00b3a4"]];
+const APPS = [["YouTube","https://www.youtube.com/","#e11"],["Spotify","https://open.spotify.com/","#1db954"],["SoundCloud","https://soundcloud.com/","#f50"],["Twitch","https://www.twitch.tv/","#7b3fe4"],["Netflix","https://www.netflix.com/","#b00"],["TikTok","https://www.tiktok.com/","#111"],["Discord","https://discord.com/app","#5865f2"],["Reddit","https://www.reddit.com/","#ff4500"],["X","https://x.com/","#222"],["Instagram","https://www.instagram.com/","#c13584"],["Pinterest","https://www.pinterest.com/","#c8232c"],["GitHub","https://github.com/","#333"],["Tubi","https://tubitv.com/","#6a1bd7"],["Pluto TV","https://pluto.tv/","#c9a800"],["GeForce Now","https://play.geforcenow.com/","#4c8b00"],["Wikipedia","https://www.wikipedia.org/","#555"],["Google","https://www.google.com/","#4285f4"],["Internet Archive","https://archive.org/","#2a6"],["Gauth","https://www.gauthmath.com/","#e22"],["Xbox Cloud Gaming","https://www.xbox.com/play","#107c10"]];
 const ENGINES = {ddg:"https://duckduckgo.com/?q=",google:"https://www.google.com/search?q=",brave:"https://search.brave.com/search?q=",bing:"https://www.bing.com/search?q="};
 const ENGCOLOR = {ddg:"#de5833",google:"#4285f4",brave:"#fb542b",bing:"#0c8484"};
 const ENGSITE = {ddg:["duckduckgo","duckduckgo.com"],google:["google","google.com"],brave:["brave","search.brave.com"],bing:["bing","bing.com"]};
@@ -76,14 +78,24 @@ function makeCard(name, onclick) {
   const d = document.createElement("div"); d.className = "th"; const p = document.createElement("p"); p.textContent = name.toLowerCase();
   b.append(d, p); b.onclick = onclick; return [b, d];
 }
-function bindFind(input, grid, countEl) {
-  const run = () => { const q = input.value.trim().toLowerCase(); let n = 0; grid.querySelectorAll(".gt").forEach((t) => { const ok = !q || t.dataset.n.includes(q); t.hidden = !ok; if (ok) n++; }); countEl.textContent = n + " available"; };
-  input.oninput = run; run();
+function bindFind(input, grid, countEl, names) {
+  const run = () => {
+    const q = input ? input.value.trim().toLowerCase() : "", cat = grid.dataset.cat || ""; let n = 0;
+    grid.querySelectorAll(".gt").forEach((t) => { const ok = (!q || t.dataset.n.includes(q)) && (!cat || (t.dataset.c || "").split(" ").includes(cat)); t.hidden = !ok; if (ok) n++; });
+    countEl.textContent = n + " available" + (cat && names && names[cat] ? " \u00b7 " + names[cat] : "");
+  };
+  if (input) input.oninput = run; run(); return run;
 }
 (function apps() {
-  const g = $("#appGrid"), frag = document.createDocumentFragment();
-  APPS.forEach(([n, u, c]) => { const [b, d] = makeCard(n, () => play(u, "apps", false)); d.style.background = "color-mix(in srgb," + c + " 38%,#050505)"; const i = new Image(); i.alt = ""; i.loading = "lazy"; i.className = "fav"; i.src = favSrc(u); i.onerror = () => { const t = document.createElement("b"); t.textContent = n[0]; t.className = "ltr"; i.replaceWith(t); }; d.appendChild(i); frag.appendChild(b); });
-  g.appendChild(frag); bindFind($("#afind"), g, $("#acount"));
+  const mk = (list, g) => { const frag = document.createDocumentFragment();
+    list.forEach(([n, u, c]) => { const [b, d] = makeCard(n, () => play(u, "apps", false)); d.style.background = "color-mix(in srgb," + c + " 38%,#050505)"; const i = new Image(); i.alt = ""; i.loading = "lazy"; i.className = "fav"; i.src = favSrc(u); i.onerror = () => { const t = document.createElement("b"); t.textContent = n[0]; t.className = "ltr"; i.replaceWith(t); }; d.appendChild(i); frag.appendChild(b); });
+    g.appendChild(frag); };
+  const gA = $("#appGrid"), gC = $("#cloudGrid"), inp = $("#afind"), cnt = $("#acount"); mk(APPS, gA); mk(CLOUD, gC);
+  const runs = { apps: bindFind(inp, gA, cnt), cloud: bindFind(inp, gC, cnt) }; let cur = "apps";
+  const TABS = [["apps", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"], ["cloud", "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"]];
+  TABS.forEach(([id, p]) => { const b = document.createElement("button"); b.type = "button"; b.dataset.t = id; b.className = "gtab" + (id === cur ? " on" : ""); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + p + '"/></svg><span></span>'; b.lastChild.textContent = id;
+    b.onclick = () => { cur = id; $$("#atabs .gtab").forEach((x) => x.classList.toggle("on", x.dataset.t === id)); gA.hidden = id !== "apps"; gC.hidden = id !== "cloud"; runs[id](); }; $("#atabs").appendChild(b); });
+  inp.oninput = () => runs[cur]();
 })();
 
 /* games: tabs row like the reference, one tab per source */
@@ -92,16 +104,49 @@ let zonesDone; const zonesWait = new Promise((r) => { zonesDone = r; });
 let zones = [], gnState = "idle";
 const SOURCES = [{ id: "gn-math", icon: "M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01" }];
 SOURCES.forEach((src, i) => { const b = document.createElement("button"); b.className = "gtab" + (i === 0 ? " on" : ""); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="' + src.icon + '"/></svg><span></span>'; b.lastChild.textContent = src.id; $("#gtabs").appendChild(b); });
+/* categories: gn-math has no category data, so games are sorted by words in their names */
+const CATS = [
+  ["action", "action & shooter", /shoot|gun|sniper|strike|zombie|combat|bullet|\bwar\b|battle|bazooka|bowmaster|archer|soldier|assault|tank|fps|hunt|ninja|knife|sword|gladi|raid|mission|special ops|commando/],
+  ["platformer", "platformer", /platform|jump|runner|\brun\b|parkour|geometry|\bovo\b|ovo \d|vex|tunnel|crossy|temple|subway|cube|hop|climb|fireboy|watergirl|super |mario|dash|tower climb/],
+  ["racing", "racing & driving", /race|racing|drift|\bcar\b|cars|drive|driving|truck|moto|bike|rally|kart|speed|rush|traffic|parking|burnout|slope|road|rider|hill climb|taxi|bus/],
+  ["sports", "sports", /soccer|football|basket|baseball|golf|tennis|hockey|\bpool\b|bowling|boxing|sport|penalty|cricket|volley|\bski|skate|surf|dunk|nba|fifa|ping pong|table tennis|snooker|billiard|wrestl|rugby|retro bowl|archery|dodgeball|swim/],
+  ["puzzle", "puzzle & brain", /puzzle|2048|sort|match|block|tetris|sudoku|brain|word|solitaire|chess|checkers|mahjong|tiles|merge|connect|bubble|candy|jewel|riddle|logic|maze|wordle|minesweeper|cross|crossword|trivia|quiz|hole|pipe|knot|rope|physics/],
+  ["strategy", "strategy & tower defense", /tower|defen[sc]e|strategy|empire|kingdom|clash|civiliz|commander|castle|rts|general|tycoon|manager|simulator|\bsim\b|farm|shop|restaurant|cooking|builder|city|craft/],
+  ["idle", "idle & clicker", /clicker|idle|cookie|incremental|clicking|\btap\b|evolution|clicks/],
+  ["horror", "horror", /fnaf|five nights|horror|scary|haunted|granny|backrooms|nightmare|creepy|ghost|slender|poppy|evil|dead|zombie|escape|terror|fear|spooky|bendy|hello neighbor|baldi|mascot/],
+  ["music", "music & rhythm", /fnf|friday night|rhythm|music|piano|beat|sprunki|dance|guitar|drum|incredibox|tiles|hero|song|karaoke/],
+  ["fighting", "fighting", /fight|fighter|duel|kombat|boxing|wrestl|brawl|karate|smash|street fighter|stick war|stickman|ragdoll|arena|clash/],
+  ["retro", "retro & classic", /retro|pokemon|mario|sonic|zelda|\bnes\b|snes|gba|n64|doom|pac|tetris|classic|atari|arcade|contra|metroid|kirby|mega man|castlevania|tamagotchi|snake|pong|flappy|dino/],
+  ["io", "io & multiplayer", /\.io|\bio\b|multiplayer|agar|slither|surviv|krunker|shell shockers|online|paper\.io|diep|bonk|tanks|1v1|2 player|two player|2-player|2p/],
+  ["adventure", "adventure & rpg", /rpg|adventure|quest|dungeon|rogue|hero|legend|fantasy|minecraft|survival|island|story|knight|dragon|wizard|magic|pirate|treasure|mystery|detective|explore/],
+];
+const CATNAME = Object.fromEntries(CATS.map((c) => [c[0], c[1]])); CATNAME.other = "other";
+const catsOf = (name) => { const n = String(name).toLowerCase(), r = CATS.filter((c) => c[2].test(n)).map((c) => c[0]); return r.length ? r : ["other"]; };
+let runGames = null;
+const gtabs = $("#gtabs"), catBtn = document.createElement("button"), catMenu = document.createElement("div");
+catBtn.type = "button"; catBtn.className = "gcat"; catBtn.setAttribute("aria-label", "categories"); catBtn.setAttribute("aria-haspopup", "true"); catBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
+catMenu.className = "catmenu"; catMenu.hidden = true; gtabs.append(catBtn, catMenu);
+function closeCats() { catMenu.hidden = true; catBtn.classList.remove("open"); }
+function buildCats() {
+  const g = $("#gameGrid"), counts = {}; g.querySelectorAll(".gt").forEach((t) => (t.dataset.c || "").split(" ").forEach((c) => { if (c) counts[c] = (counts[c] || 0) + 1; }));
+  const items = [["", "all games", g.querySelectorAll(".gt").length]].concat(CATS.concat([["other", "other"]]).filter((c) => counts[c[0]]).map((c) => [c[0], c[1], counts[c[0]]]));
+  catMenu.textContent = "";
+  items.forEach(([id, label, n]) => { const b = document.createElement("button"); b.type = "button"; b.className = (g.dataset.cat || "") === id ? "on" : ""; b.innerHTML = "<span></span><small></small>"; b.firstChild.textContent = label; b.lastChild.textContent = n || "";
+    b.onclick = () => { g.dataset.cat = id; catBtn.classList.toggle("set", !!id); if (runGames) runGames(); buildCats(); closeCats(); }; catMenu.appendChild(b); });
+}
+catBtn.onclick = (e) => { e.stopPropagation(); const open = catMenu.hidden; catMenu.hidden = !open; catBtn.classList.toggle("open", open); };
+document.addEventListener("click", (e) => { if (!catMenu.contains(e.target)) closeCats(); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeCats(); });
 const coverFile = (z) => String(z.cover || "").replace("{COVER_URL}", "").replace(/^\/+/, "");
 const gameFile = (z) => { const u = String(z.url || ""); return u.indexOf("{HTML_URL}") === 0 ? u.replace("{HTML_URL}", "").replace(/^\/+/, "") : ""; };
 function paintGames() {
   const g = $("#gameGrid"), frag = document.createDocumentFragment(); g.textContent = "";
   zones.forEach((z) => {
-    const [b, d] = makeCard(z.name, () => playZone(z));
+    const [b, d] = makeCard(z.name, () => playZone(z)); b.dataset.c = catsOf(z.name).join(" ");
     const f = coverFile(z); if (f) { const i = new Image(); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.src = COVERS + f; let tried = 0; i.onerror = () => { if (!tried++) i.src = "/gn/cover/" + f.split("/").pop(); else i.remove(); }; d.appendChild(i); }
     frag.appendChild(b);
   });
-  g.appendChild(frag); bindFind($("#gfind"), g, $("#gcount")); zonesDone();
+  g.appendChild(frag); runGames = bindFind($("#gfind"), g, $("#gcount"), CATNAME); buildCats(); zonesDone();
 }
 async function loadZones() {
   if (gnState === "loading" || gnState === "ok") return; gnState = "loading"; $("#gcount").textContent = "loading games...";
@@ -301,24 +346,27 @@ addEventListener("beforeunload", (e) => { if (st("guard") === "1") { e.preventDe
 });
 
 /* captcha gate: 8 letters, warped and noisy */
-const CAPCH = "ABCDEFGHJKMNPQRSTUVWXYZ", CAPN = 8; let capCode = "";
+const CAPCH = "ABCDEFGHJKMNPQRSTUVWXYZ", CAPN = 8; let capCode = "", capFails = 0, capLock = 0;
 function newCap() {
   const r = new Uint32Array(CAPN); crypto.getRandomValues(r); capCode = [...r].map((v) => CAPCH[v % CAPCH.length]).join("");
   const c = $("#cap"), x = c.getContext("2d"), W = c.width, H = c.height, rnd = (a, b) => a + Math.random() * (b - a);
   const off = document.createElement("canvas"); off.width = W; off.height = H; const o = off.getContext("2d"), cell = (W - 70) / CAPN;
   [...capCode].forEach((ch, i) => {
-    o.save(); o.translate(35 + cell * (i + 0.5) + rnd(-6, 6), H / 2 + rnd(-14, 14)); o.rotate(rnd(-0.38, 0.38)); o.transform(1, 0, rnd(-0.25, 0.25), 1, 0, 0);
-    const fs = Math.round(rnd(70, 88)); o.font = (Math.random() < 0.5 ? 700 : 800) + " " + fs + 'px Lexend, "Segoe UI", sans-serif'; o.textAlign = "center"; o.textBaseline = "middle";
-    const g = o.createLinearGradient(0, -fs / 2, 0, fs / 2); g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#9ea5b4");
-    o.shadowColor = "rgba(255,255,255,.35)"; o.shadowBlur = 16; o.lineWidth = 5; o.strokeStyle = "rgba(0,0,0,.6)"; o.strokeText(ch, 0, 0); o.shadowBlur = 0; o.fillStyle = g; o.fillText(ch, 0, 0); o.restore();
+    o.save(); o.translate(35 + cell * (i + 0.5) + rnd(-7, 7), H / 2 + rnd(-16, 16)); o.rotate(rnd(-0.42, 0.42)); o.transform(1, 0, rnd(-0.28, 0.28), 1, 0, 0);
+    const fs = Math.round(rnd(68, 90)); o.font = (Math.random() < 0.5 ? 700 : 800) + " " + fs + 'px Lexend, "Segoe UI", sans-serif'; o.textAlign = "center"; o.textBaseline = "middle";
+    const hue = Math.round(rnd(190, 270)), g = o.createLinearGradient(0, -fs / 2, 0, fs / 2); g.addColorStop(0, "hsl(" + hue + ",30%,97%)"); g.addColorStop(1, "hsl(" + hue + ",22%,62%)");
+    o.shadowColor = "rgba(255,255,255,.35)"; o.shadowBlur = 16; o.lineWidth = 5; o.strokeStyle = "rgba(0,0,0,.65)"; o.strokeText(ch, 0, 0); o.shadowBlur = 0; o.fillStyle = g; o.fillText(ch, 0, 0); o.restore();
   });
   const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, "#15161c"); bg.addColorStop(1, "#050507"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
   const rg = x.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W / 2); rg.addColorStop(0, "rgba(255,255,255,.11)"); rg.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = rg; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 300; i++) { x.fillStyle = "rgba(255,255,255," + rnd(0.04, 0.3) + ")"; const s2 = rnd(1, 2.6); x.fillRect(rnd(0, W), rnd(0, H), s2, s2); }
-  const amp = rnd(5, 8), ph = rnd(0, 6.28), len = rnd(55, 85);
-  for (let px = 0; px < W; px += 2) x.drawImage(off, px, 0, 2, H, px, Math.sin(px / len + ph) * amp, 2, H);
-  for (let i = 0; i < 5; i++) { x.strokeStyle = "rgba(255,255,255," + rnd(0.18, 0.42) + ")"; x.lineWidth = rnd(1, 2.4); x.beginPath(); x.moveTo(rnd(0, 40), rnd(10, H - 10)); x.bezierCurveTo(rnd(W * 0.2, W * 0.5), rnd(0, H), rnd(W * 0.5, W * 0.8), rnd(0, H), rnd(W - 40, W), rnd(10, H - 10)); x.stroke(); }
+  /* faint decoy letters behind the real ones */
+  for (let i = 0; i < 9; i++) { x.save(); x.translate(rnd(20, W - 20), rnd(20, H - 20)); x.rotate(rnd(-0.8, 0.8)); x.font = "800 " + Math.round(rnd(80, 130)) + 'px Lexend, "Segoe UI", sans-serif'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "rgba(255,255,255," + rnd(0.04, 0.09) + ")"; x.fillText(CAPCH[Math.floor(Math.random() * CAPCH.length)], 0, 0); x.restore(); }
+  for (let i = 0; i < 320; i++) { x.fillStyle = "rgba(255,255,255," + rnd(0.04, 0.3) + ")"; const s2 = rnd(1, 2.6); x.fillRect(rnd(0, W), rnd(0, H), s2, s2); }
+  const amp = rnd(5, 9), ph = rnd(0, 6.28), len = rnd(50, 85), amp2 = rnd(2, 4), len2 = rnd(18, 30);
+  for (let px = 0; px < W; px += 2) x.drawImage(off, px, 0, 2, H, px, Math.sin(px / len + ph) * amp + Math.sin(px / len2) * amp2, 2, H);
+  for (let i = 0; i < 6; i++) { x.strokeStyle = "rgba(255,255,255," + rnd(0.2, 0.45) + ")"; x.lineWidth = rnd(1, 2.4); x.beginPath(); x.moveTo(rnd(0, 40), rnd(10, H - 10)); x.bezierCurveTo(rnd(W * 0.2, W * 0.5), rnd(0, H), rnd(W * 0.5, W * 0.8), rnd(0, H), rnd(W - 40, W), rnd(10, H - 10)); x.stroke(); }
   for (let i = 0; i < 3; i++) { x.strokeStyle = "rgba(0,0,0,.55)"; x.lineWidth = rnd(1.5, 2.5); x.beginPath(); x.moveTo(rnd(0, W), 0); x.lineTo(rnd(0, W), H); x.stroke(); }
+  for (let i = 0; i < 160; i++) { x.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,.55)" : "rgba(255,255,255,.35)"; const s2 = rnd(1, 2.4); x.fillRect(rnd(0, W), rnd(0, H), s2, s2); }
 }
 const gin = $("#gin"), slots = [...$$("#slots i")];
 const paintSlots = () => { const v = gin.value; slots.forEach((s2, k) => { s2.textContent = v[k] || ""; s2.classList.toggle("f", !!v[k]); s2.classList.toggle("on", document.activeElement === gin && k === Math.min(v.length, CAPN - 1)); }); };
@@ -328,9 +376,10 @@ const fresh = () => { gin.value = ""; paintSlots(); newCap(); };
 (document.fonts && document.fonts.load ? document.fonts.load("800 60px Lexend") : Promise.resolve()).catch(() => {}).then(() => { newCap(); paintSlots(); });
 $("#gnew").onclick = () => { $("#gerr").textContent = ""; fresh(); gin.focus(); };
 $("#gform").onsubmit = (e) => {
-  e.preventDefault(); const card = $(".gcard");
+  e.preventDefault(); const card = $(".gcard"); if (Date.now() < capLock) return;
   if (gin.value === capCode) { try { localStorage.setItem("evade.pass", String(Date.now())); } catch (x) {} card.classList.add("ok"); setTimeout(() => { document.documentElement.classList.remove("gated"); card.classList.remove("ok"); }, 280); return; }
-  $("#gerr").textContent = gin.value.length < CAPN ? "type all " + CAPN + " letters" : "that did not match, try again"; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); if (gin.value.length === CAPN) fresh();
+  $("#gerr").textContent = gin.value.length < CAPN ? "type all " + CAPN + " letters" : "that did not match, try again"; card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake"); if (gin.value.length === CAPN) { capFails++; fresh(); }
+  if (capFails >= 5) { capFails = 0; capLock = Date.now() + 10000; const btn = $(".gbtn"); let t = 0; const tick = () => { const left = Math.ceil((capLock - Date.now()) / 1000); if (left <= 0) { clearInterval(t); btn.disabled = false; btn.textContent = "verify"; $("#gerr").textContent = ""; } else { btn.disabled = true; btn.textContent = "wait " + left + "s"; $("#gerr").textContent = "too many tries, wait a few seconds"; } }; t = setInterval(tick, 250); tick(); }
 };
 if (document.documentElement.classList.contains("gated")) setTimeout(() => gin.focus(), 350);
 

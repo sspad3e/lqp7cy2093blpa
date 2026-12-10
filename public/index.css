@@ -235,3 +235,17 @@ body[data-view=music] #pclose{display:none}
 .bgprev{width:256px;max-width:100%;aspect-ratio:16/9;border-radius:12px;border:1px solid var(--line);margin:12px 0 10px;background:#000 center/cover no-repeat}
 #prevHome{background-image:var(--bg-home)}#prevTabs{background-image:var(--bg-tabs)}
 .card .hint:empty{display:none}
+/* games: category arrow + menu, apps: tab row */
+.gtabs{position:relative;align-items:center}
+.gcat{width:46px;height:46px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--line);background:var(--pan);backdrop-filter:blur(10px);color:var(--mut);padding:0;transition:.15s}
+.gcat svg{width:18px;height:18px;transition:transform .2s}.gcat:hover{color:var(--fg)}.gcat.open svg{transform:rotate(180deg)}.gcat.set{color:var(--fg);border-color:rgba(255,255,255,.4)}
+.catmenu{position:absolute;left:0;top:calc(100% + 8px);z-index:12;width:250px;max-height:min(430px,60vh);overflow:auto;background:rgba(10,10,13,.94);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.catmenu[hidden]{display:none}
+.catmenu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;border-radius:9px;background:none;text-align:left;padding:9px 12px;font-size:13px;color:var(--mut)}
+.catmenu button:hover,.catmenu button.on{background:var(--hi);color:var(--fg)}.catmenu small{opacity:.6;font-size:11px}
+.ggrid[hidden]{display:none}
+.gbtn:disabled{opacity:.6;cursor:default;transform:none}
+
+/* home wallpaper has the head in the middle, so the wordmark + search + shortcuts sit above it */
+#v-home{justify-content:flex-start;padding-top:max(26px,3.6vh);gap:16px}
+#v-home .lower{gap:16px}

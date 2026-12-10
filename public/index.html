@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap">
 <script>try{var p=+localStorage.getItem("evade.pass");if(!(p&&Date.now()-p<216e5))document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>
 <script>try{var r=document.documentElement.style,bh=localStorage.getItem("evade.bgh"),bt=localStorage.getItem("evade.bgt");if(bh)r.setProperty("--bg-home","url("+JSON.stringify(bh)+")");if(bt)r.setProperty("--bg-tabs","url("+JSON.stringify(bt)+")")}catch(e){}</script>
-<link rel="stylesheet" href="/index.css?v=10">
+<link rel="stylesheet" href="/index.css?v=11">
 <script src="/bootstrap-init.js"></script>
 </head>
 <body data-view="home">
@@ -82,9 +82,10 @@
   </section>
   <section id="v-apps" class="view pagebox">
     <h1 class="title jump sm">evade</h1><p class="sub">apps</p>
-    <div class="toolbar"><label class="gsearch"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="afind" class="find" placeholder="search..." autocomplete="off"></label></div>
+    <div class="toolbar"><div class="gtabs" id="atabs"></div><label class="gsearch"><svg viewBox="0 0 24 24"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-4.5-4.5"/></svg><input id="afind" class="find" placeholder="search..." autocomplete="off"></label></div>
     <p class="count" id="acount"></p>
     <div class="ggrid" id="appGrid"></div>
+    <div class="ggrid" id="cloudGrid" hidden></div>
   </section>
 
   <section id="v-ai" class="view ai">
@@ -134,6 +135,6 @@
   </section>
 </main>
 <div id="player"><iframe id="gf" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-write" allowfullscreen></iframe><p id="gmsg" hidden></p><iframe id="pf" title="Site" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><button id="pclose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<script type="module" src="/index.js?v=10"></script>
+<script type="module" src="/index.js?v=11"></script>
 </body>
 </html>
