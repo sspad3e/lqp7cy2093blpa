@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&display=swap">
 <script>try{var p=+localStorage.getItem("evade.pass");if(!(p&&Date.now()-p<216e5))document.documentElement.classList.add("gated")}catch(e){document.documentElement.classList.add("gated")}</script>
 <script>try{var r=document.documentElement.style,bh=localStorage.getItem("evade.bgh"),bt=localStorage.getItem("evade.bgt");if(bh)r.setProperty("--bg-home","url("+JSON.stringify(bh)+")");if(bt)r.setProperty("--bg-tabs","url("+JSON.stringify(bt)+")")}catch(e){}</script>
-<link rel="stylesheet" href="/index.css?v=11">
+<link rel="stylesheet" href="/index.css?v=12">
 <script src="/bootstrap-init.js"></script>
 </head>
 <body data-view="home">
@@ -90,16 +90,19 @@
 
   <section id="v-ai" class="view ai">
     <aside>
-      <div class="aibrand" data-i="ai"><svg></svg><b>evade ai</b></div>
-      <button id="newChat">+ New chat</button>
+      <div class="aibrand"><span class="aimark"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg></span><b>evade ai</b></div>
+      <button id="newChat"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>new chat</button>
       <small>RECENT</small><div id="recent"></div>
     </aside>
     <div class="aimain">
-      <div class="aitop" id="chatTitle">New chat</div>
-      <div id="log"><div id="aiEmpty"><div class="spark" data-i="ai"><svg></svg></div><small>EVADE AI</small><h2>What can I help with?</h2><p>Ask anything or work through a problem.</p>
-        <div class="chips"><button class="ex">Explain a problem</button><button class="ex">Learn something</button></div></div></div>
+      <div class="aibar">
+        <div class="aipick"><button id="aiPick" type="button" aria-haspopup="true"><span class="aimark sm"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span id="aiPickName">evade ai</span><svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div id="aiMenu" hidden></div></div>
+        <div class="aitop" id="chatTitle">New chat</div>
+      </div>
+      <div id="log"><div id="aiEmpty"><div class="spark"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16l.8 2.200L22 19l-2.200.8L19 22l-.8-2.200L16 19l2.200-.8z"/></svg></div><h2>what can i help with?</h2><p>ask anything or work through a problem.</p>
+        <div class="aisug"><button class="ex" data-p="Explain this problem step by step: "><b>explain a problem</b><span>get a step by step walkthrough</span></button><button class="ex" data-p="Teach me about "><b>learn something</b><span>quick, clear explanations</span></button><button class="ex" data-p="Help me write "><b>write something</b><span>essays, emails, ideas</span></button><button class="ex" data-p="Quiz me on "><b>quiz me</b><span>practice questions on any topic</span></button></div></div></div>
       <div id="aiNote" hidden><b>Evade AI is unavailable</b><br>Evade AI is starting or under heavy load. Please try again shortly.</div>
-      <form id="aiForm"><textarea id="aiIn" rows="1" placeholder="Ask anything..."></textarea><button aria-label="Send">&rarr;</button></form>
+      <form id="aiForm"><textarea id="aiIn" rows="1" placeholder="Ask anything..."></textarea><button aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
       <p class="hint">AI can make mistakes. Saved chats stay on this device.</p>
     </div>
   </section>
@@ -135,6 +138,6 @@
   </section>
 </main>
 <div id="player"><iframe id="gf" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-write" allowfullscreen></iframe><p id="gmsg" hidden></p><iframe id="pf" title="Site" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe><button id="pclose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<script type="module" src="/index.js?v=11"></script>
+<script type="module" src="/index.js?v=12"></script>
 </body>
 </html>

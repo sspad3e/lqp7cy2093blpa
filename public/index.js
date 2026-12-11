@@ -3,7 +3,7 @@
 const HIDE = [];
 /* cloud tab on the apps page: [name, url, color]. Add or remove cloud gaming sites here. */
 const CLOUD = [["GeForce NOW","https://play.geforcenow.com/","#76b900"],["Xbox Cloud Gaming","https://www.xbox.com/play","#107c10"],["Boosteroid","https://cloud.boosteroid.com/","#0d6efd"],["Amazon Luna","https://luna.amazon.com/","#7d3cff"],["now.gg","https://now.gg/","#1e90ff"],["Antstream Arcade","https://www.antstream.com/","#e8318a"],["Blacknut","https://www.blacknut.com/","#ff5a36"],["Loudplay","https://loudplay.io/","#00b3a4"]];
-const APPS = [["YouTube","https://www.youtube.com/","#e11"],["Spotify","https://open.spotify.com/","#1db954"],["SoundCloud","https://soundcloud.com/","#f50"],["Twitch","https://www.twitch.tv/","#7b3fe4"],["Netflix","https://www.netflix.com/","#b00"],["TikTok","https://www.tiktok.com/","#111"],["Discord","https://discord.com/app","#5865f2"],["Reddit","https://www.reddit.com/","#ff4500"],["X","https://x.com/","#222"],["Instagram","https://www.instagram.com/","#c13584"],["Pinterest","https://www.pinterest.com/","#c8232c"],["GitHub","https://github.com/","#333"],["Tubi","https://tubitv.com/","#6a1bd7"],["Pluto TV","https://pluto.tv/","#c9a800"],["GeForce Now","https://play.geforcenow.com/","#4c8b00"],["Wikipedia","https://www.wikipedia.org/","#555"],["Google","https://www.google.com/","#4285f4"],["Internet Archive","https://archive.org/","#2a6"],["Gauth","https://www.gauthmath.com/","#e22"],["Xbox Cloud Gaming","https://www.xbox.com/play","#107c10"]];
+const APPS = [["YouTube","https://www.youtube.com/","#e11"],["Spotify","https://open.spotify.com/","#1db954"],["SoundCloud","https://soundcloud.com/","#f50"],["Twitch","https://www.twitch.tv/","#7b3fe4"],["Netflix","https://www.netflix.com/","#b00"],["TikTok","https://www.tiktok.com/","#111"],["Discord","https://discord.com/app","#5865f2"],["Reddit","https://www.reddit.com/","#ff4500"],["X","https://x.com/","#222"],["Instagram","https://www.instagram.com/","#c13584"],["Pinterest","https://www.pinterest.com/","#c8232c"],["GitHub","https://github.com/","#333"],["Tubi","https://tubitv.com/","#6a1bd7"],["Pluto TV","https://pluto.tv/","#c9a800"],["Wikipedia","https://www.wikipedia.org/","#555"],["Google","https://www.google.com/","#4285f4"],["Internet Archive","https://archive.org/","#2a6"],["Gauth","https://www.gauthmath.com/","#e22"]];
 const ENGINES = {ddg:"https://duckduckgo.com/?q=",google:"https://www.google.com/search?q=",brave:"https://search.brave.com/search?q=",bing:"https://www.bing.com/search?q="};
 const ENGCOLOR = {ddg:"#de5833",google:"#4285f4",brave:"#fb542b",bing:"#0c8484"};
 const ENGSITE = {ddg:["duckduckgo","duckduckgo.com"],google:["google","google.com"],brave:["brave","search.brave.com"],bing:["bing","bing.com"]};
@@ -125,7 +125,7 @@ const catsOf = (name) => { const n = String(name).toLowerCase(), r = CATS.filter
 let runGames = null;
 const gtabs = $("#gtabs"), catBtn = document.createElement("button"), catMenu = document.createElement("div");
 catBtn.type = "button"; catBtn.className = "gcat"; catBtn.setAttribute("aria-label", "categories"); catBtn.setAttribute("aria-haspopup", "true"); catBtn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
-catMenu.className = "catmenu"; catMenu.hidden = true; gtabs.append(catBtn, catMenu);
+catMenu.className = "catmenu"; catMenu.hidden = true; gtabs.insertBefore(catBtn, gtabs.firstChild); gtabs.appendChild(catMenu);
 function closeCats() { catMenu.hidden = true; catBtn.classList.remove("open"); }
 function buildCats() {
   const g = $("#gameGrid"), counts = {}; g.querySelectorAll(".gt").forEach((t) => (t.dataset.c || "").split(" ").forEach((c) => { if (c) counts[c] = (counts[c] || 0) + 1; }));
@@ -257,11 +257,46 @@ QUICK.forEach(([n, u, p]) => { const b = document.createElement("button"); b.typ
 $("#emptySearch").onsubmit = (e) => { e.preventDefault(); const q = $("#eq").value.trim(); if (q) go(toUrl(q)); };
 
 /* Evade AI */
-let chats = [], ci = -1; try { chats = JSON.parse(st("chats") || "[]"); } catch (e) {}
+const AIS = [["Claude", "https://claude.ai/"], ["ChatGPT", "https://chatgpt.com/"], ["Gemini", "https://gemini.google.com/"], ["Microsoft Copilot", "https://copilot.microsoft.com/"], ["Perplexity", "https://www.perplexity.ai/"], ["DeepSeek", "https://chat.deepseek.com/"], ["Grok", "https://grok.com/"]];
+function openAi(u) { setView("browser"); if (ctl && cur && cur.url) newTab(); go(u); }
+(function aiPicker() {
+  const btn = $("#aiPick"), menu = $("#aiMenu"); const close = () => { menu.hidden = true; btn.classList.remove("open"); };
+  const sec = (t) => { const p = document.createElement("p"); p.className = "mh"; p.textContent = t; menu.appendChild(p); };
+  sec("built in"); const me = document.createElement("button"); me.type = "button"; me.className = "on"; me.innerHTML = '<span class="aimark sm"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span><span><b>evade ai</b><small>runs right here</small></span>'; me.onclick = close; menu.appendChild(me);
+  sec("opens in a browser tab");
+  AIS.forEach(([n, u]) => { const b = document.createElement("button"); b.type = "button"; const i = new Image(); i.alt = ""; i.src = favSrc(u, 64); i.onerror = () => { const t = document.createElement("span"); t.className = "ph"; t.textContent = n[0]; i.replaceWith(t); };
+    const w = document.createElement("span"); w.innerHTML = "<b></b><small></small>"; w.firstChild.textContent = n.toLowerCase(); w.lastChild.textContent = new URL(u).hostname.replace("www.", "");
+    b.append(i, w); b.onclick = () => { close(); openAi(u); }; menu.appendChild(b); });
+  btn.onclick = (e) => { e.stopPropagation(); menu.hidden = !menu.hidden; btn.classList.toggle("open", !menu.hidden); };
+  document.addEventListener("click", (e) => { if (!menu.contains(e.target)) close(); }); document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+})();
+/* tiny safe markdown: code blocks, lists, **bold**, `code` (everything is built as text nodes) */
+function mdInline(t) { const f = document.createDocumentFragment(); t.split(/(`[^`]+`|\*\*[^*]+\*\*)/).forEach((p) => { if (!p) return; if (p[0] === "`" && p.length > 2) { const c = document.createElement("code"); c.textContent = p.slice(1, -1); f.appendChild(c); } else if (p.slice(0, 2) === "**" && p.length > 4) { const b = document.createElement("b"); b.textContent = p.slice(2, -2); f.appendChild(b); } else f.appendChild(document.createTextNode(p)); }); return f; }
+function mdRender(text) {
+  const f = document.createDocumentFragment();
+  text.split("```").forEach((seg, i) => {
+    if (i % 2) { const pre = document.createElement("pre"), c = document.createElement("code"); c.textContent = seg.replace(/^[^\n]*\n/, "").replace(/\n$/, ""); pre.appendChild(c); f.appendChild(pre); return; }
+    let list = null, lt = "";
+    seg.split("\n").forEach((line) => {
+      const m = line.match(/^\s*([-*]|\d+\.)\s+(.*)$/);
+      if (m) { const t = /\d/.test(m[1]) ? "ol" : "ul"; if (!list || lt !== t) { list = document.createElement(t); lt = t; f.appendChild(list); } const li = document.createElement("li"); li.appendChild(mdInline(m[2])); list.appendChild(li); return; }
+      list = null; lt = ""; if (!line.trim()) return; const p = document.createElement("p"); p.appendChild(mdInline(line)); f.appendChild(p);
+    });
+  });
+  return f;
+}
+let chats = [], ci = -1, aiBusy = false; try { chats = JSON.parse(st("chats") || "[]"); } catch (e) {}
 const msgs = () => (ci >= 0 && chats[ci] ? chats[ci].msgs : []);
+function addMsg(l, role, content, typing) {
+  const d = document.createElement("div"); d.className = "msg " + role + (typing ? " typing" : "");
+  if (role === "assistant") { const av = document.createElement("span"); av.className = "av"; av.textContent = "e"; d.appendChild(av); }
+  const bub = document.createElement("div"); bub.className = "bub";
+  if (typing) bub.innerHTML = "<i></i><i></i><i></i>"; else if (role === "assistant") bub.appendChild(mdRender(content)); else bub.textContent = content;
+  d.appendChild(bub); l.appendChild(d); return d;
+}
 function render() {
   const l = $("#log"); [...l.querySelectorAll(".msg")].forEach((m) => m.remove());
-  msgs().forEach((m) => { const d = document.createElement("div"); d.className = "msg " + m.role; d.textContent = m.content; l.appendChild(d); });
+  msgs().forEach((m) => addMsg(l, m.role, m.content));
   $("#aiEmpty").hidden = msgs().length > 0; $("#chatTitle").textContent = ci >= 0 && chats[ci] ? chats[ci].title : "New chat"; l.scrollTop = l.scrollHeight;
   const r = $("#recent"); r.innerHTML = chats.length ? "" : '<p class="hint">Your conversations will show up here.</p>';
   chats.forEach((c, i) => {
@@ -272,20 +307,24 @@ function render() {
   });
   st("chats", JSON.stringify(chats.slice(0, 20)));
 }
-$("#newChat").onclick = () => { ci = -1; $("#aiNote").hidden = true; render(); };
-$$(".ex").forEach((b) => b.onclick = () => { $("#aiIn").value = b.textContent + ": "; $("#aiIn").focus(); });
+const aiIn = $("#aiIn"), grow = () => { aiIn.style.height = "auto"; aiIn.style.height = Math.min(aiIn.scrollHeight, 160) + "px"; };
+aiIn.addEventListener("input", grow);
+$("#newChat").onclick = () => { ci = -1; $("#aiNote").hidden = true; render(); aiIn.focus(); };
+$$(".ex").forEach((b) => b.onclick = () => { aiIn.value = b.dataset.p || b.textContent + ": "; grow(); aiIn.focus(); });
 $("#aiForm").onsubmit = async (e) => {
-  e.preventDefault(); const i = $("#aiIn"), q = i.value.trim(); if (!q) return; i.value = ""; $("#aiNote").hidden = true;
+  e.preventDefault(); const q = aiIn.value.trim(); if (!q || aiBusy) return; aiIn.value = ""; grow(); $("#aiNote").hidden = true;
   if (ci < 0) { chats.unshift({ title: q.slice(0, 32), msgs: [] }); ci = 0; }
-  const c = chats[ci]; c.msgs.push({ role: "user", content: q }); render();
+  const c = chats[ci]; c.msgs.push({ role: "user", content: q }); render(); aiBusy = true; $("#aiForm").classList.add("busy");
+  const l = $("#log"), t = addMsg(l, "assistant", "", true); l.scrollTop = l.scrollHeight;
   try {
     const r = await fetch("/api/ai", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: c.msgs }) });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.reply) { $("#aiNote").innerHTML = r.status === 503 ? "<b>Evade AI isn't set up yet</b><br>The site owner needs to add an ANTHROPIC_API_KEY secret in Fly." : "<b>Evade AI is unavailable</b><br>Please try again shortly."; throw 0; }
     c.msgs.push({ role: "assistant", content: d.reply });
-  } catch (x) { $("#aiNote").hidden = false; } render();
+  } catch (x) { $("#aiNote").hidden = false; }
+  aiBusy = false; $("#aiForm").classList.remove("busy"); t.remove(); render();
 };
-$("#aiIn").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#aiForm").requestSubmit(); } };
+aiIn.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#aiForm").requestSubmit(); } };
 render();
 
 /* settings */
